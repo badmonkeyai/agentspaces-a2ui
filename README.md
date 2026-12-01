@@ -6,10 +6,10 @@
 
 An agent draws with a `Surfaces` pen: each call writes one A2UI envelope as a `Surface` entry, in order. A renderer answers with a `SurfaceAction`, which the pen hands back. In this sample one Spring Boot app plays both parts. The first instance is a refund desk that draws one card and answers its button. The second stands in for a renderer: it prints the card, presses the button, and prints the desk's answer.
 
-**1. Add the dependencies.** The project is `refunds:refund-desk:1.0.0` on the Spring Boot 4.1 parent, with the Spring Boot Maven plugin and the `ai.badmonkey.agentspaces:agentspaces-dependencies:0.6.0` BOM imported. It needs this library, the AgentSpaces starter, and Spring Boot's own starter:
+**1. Add the dependencies.** The project is `refunds:refund-desk:1.0.0` on the Spring Boot 4.1 parent, with the Spring Boot Maven plugin and the `ai.badmonkey.agentspaces:agentspaces-dependencies:0.7.0` BOM imported. It needs this library, the AgentSpaces starter, and Spring Boot's own starter:
 
 ```xml
-<dependency><groupId>ai.badmonkey.agentspaces</groupId><artifactId>agentspaces-a2ui</artifactId><version>0.6.0</version></dependency>
+<dependency><groupId>ai.badmonkey.agentspaces</groupId><artifactId>agentspaces-a2ui</artifactId><version>0.7.0</version></dependency>
 <dependency><groupId>ai.badmonkey.agentspaces</groupId><artifactId>agentspaces-spring-boot-starter</artifactId></dependency>
 <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter</artifactId></dependency>
 ```
@@ -130,7 +130,7 @@ The renderer prints the card's two texts, `renderer: pressed approve`, and `rend
 
 ## Add it to your build
 
-The quick start's first step is the whole build for a Spring Boot host: `ai.badmonkey.agentspaces:agentspaces-a2ui:0.6.0` from Maven Central beside the AgentSpaces and Spring Boot starters. Any host that gives you a `Space` works the same way. [About agentspaces-a2ui](docs/about.md) describes every record and both catalogs, and [Building](docs/building.md) builds from a clone.
+The quick start's first step is the whole build for a Spring Boot host: `ai.badmonkey.agentspaces:agentspaces-a2ui:0.7.0` from Maven Central beside the AgentSpaces and Spring Boot starters. Any host that gives you a `Space` works the same way. [About agentspaces-a2ui](docs/about.md) describes every record and both catalogs, and [Building](docs/building.md) builds from a clone.
 
 ## Where to read next
 

@@ -6,10 +6,10 @@ The `central-publish` profile attaches the sources and javadoc jars, signs every
 
 ## Order
 
-Publish the AgentSpaces core 0.6.0 first, and wait until its BOM is live on `repo1`:
+Publish the AgentSpaces core 0.7.0 first, and wait until its BOM is live on `repo1`:
 
 ```sh
-curl -sfI https://repo1.maven.org/maven2/ai/badmonkey/agentspaces/agentspaces-dependencies/0.6.0/agentspaces-dependencies-0.6.0.pom
+curl -sfI https://repo1.maven.org/maven2/ai/badmonkey/agentspaces/agentspaces-dependencies/0.7.0/agentspaces-dependencies-0.7.0.pom
 ```
 
 This library's published POM imports that BOM and names `agentspaces-api` and `agentspaces-common`, so Central refuses the bundle while the core is not live. No other AgentSpaces library is needed first.
@@ -32,6 +32,6 @@ It signs the artifacts and uploads them:
 mvn -Pcentral-publish clean deploy
 ```
 
-`autoPublish` is off, so the upload waits on the Portal as a validated bundle until you publish it there. Then tag the release commit with the bare version (`0.6.0`) and push the tag. Central does not let a version be replaced, so a bad release is fixed by the next version.
+`autoPublish` is off, so the upload waits on the Portal as a validated bundle until you publish it there. Then tag the release commit with the bare version (`0.7.0`) and push the tag. Central does not let a version be replaced, so a bad release is fixed by the next version.
 
 CI runs the same profile unsigned on every push, so a javadoc or packaging problem fails a pull request before it can fail a release.

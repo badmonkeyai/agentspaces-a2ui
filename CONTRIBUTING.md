@@ -58,7 +58,7 @@ mvn -B -ntp verify -Pcentral-publish -Dgpg.skip=true     # plus the sources and 
 node tools/docs-lint.mjs .                               # the README's shape and the docs index
 ```
 
-Java 21 and Maven. The AgentSpaces 0.6.0 artifacts resolve from Maven Central.
+Java 21 and Maven. The AgentSpaces 0.7.0 artifacts resolve from Maven Central.
 The example test starts two peers over TCP on `127.0.0.1` and needs no other
 network.
 

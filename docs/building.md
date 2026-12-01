@@ -9,7 +9,7 @@ mvn -q clean install                                     # into the local reposi
 node tools/docs-lint.mjs .                               # the README's shape and this folder's index
 ```
 
-Java 21 and Maven. The AgentSpaces 0.6.0 artifacts (the `agentspaces-dependencies` BOM, `agentspaces-api`, and `agentspaces-common`, plus `agentspaces-peering`, `agentspaces-space`, and `agentspaces-identity` for the example test) resolve from Maven Central.
+Java 21 and Maven. The AgentSpaces 0.7.0 artifacts (the `agentspaces-dependencies` BOM, `agentspaces-api`, and `agentspaces-common`, plus `agentspaces-peering`, `agentspaces-space`, and `agentspaces-identity` for the example test) resolve from Maven Central.
 
 ## What the tests pin
 

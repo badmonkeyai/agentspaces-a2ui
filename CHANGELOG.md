@@ -51,7 +51,7 @@ The cutover to A2UI 1.0, with no 0.9 reading kept (srad/agentspaces-geo.md, GEO-
   - **`FunctionResponse`** is a new open record in `records` (`https://badmonkey.ai/agentspaces/a2ui/v1/FunctionResponse`, space `views`, leased a minute). It carries the call's app, surface, session and id, and a value or a `Failure(code, message)`. The value is JSON of at most 32,768 characters as JSON writes it, escapes included, and 16 levels, with no NaN or infinite number. `pen.answer(call, value)` and `pen.fail(call, code, message)` write it. `A2uiRecords.RECORDS` lists five records. There is no golden vector for it.
 - **No old binding anywhere** (GEO-V-05). Every builder walks every property and option value, however deep, and refuses v0.9.1's `{"path": ...}` binding and `{"call": ...}` function call, naming where it sits (`Map.follow`, `Chart.series[0].color`, `Menu.items[].checked`). Before, only TitleBar's title, a menu item's check and FilePreview's file were checked. A property the catalog declares as `path` (a Map layer's, a Chart series') is not a binding and passes. An action context's keys are names, so an entry called `path` with a literal passes. `Surfaces.binding(catalog, where, value, schema)` and `Surfaces.bindings(catalog, component)` are public, so another catalog's builders walk their components the same way.
 
-## Unreleased: 0.6.0
+## 0.6.0
 
 The first release of agentspaces-a2ui on Maven Central, from its own repository. It builds on the AgentSpaces 0.6.0 core.
 
