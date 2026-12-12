@@ -67,6 +67,8 @@
         "$ref" : "#/components/FileTree"
       }, {
         "$ref" : "#/components/FilePreview"
+      }, {
+        "$ref" : "#/components/ConversationList"
       } ]
     },
     "anyFunction" : {
@@ -129,6 +131,13 @@
           "description" : "a person attaches files: dropped on the chat, picked, or sent from a FileTree's Ask about",
           "type" : "boolean"
         },
+        "blocks" : {
+          "description" : "the fence languages of an answer's Markdown this chat draws with the agentspaces-blocks catalog's components (code highlights every other language); image draws a Markdown image whose address is file:<id> from the rows at files, through the page's file source; a remote image stays its words with its address; every other block draws as code",
+          "items" : {
+            "enum" : [ "code", "mermaid", "deps", "graph", "chart", "csv", "table", "image" ]
+          },
+          "type" : "array"
+        },
         "component" : {
           "const" : "Chat"
         },
@@ -180,6 +189,15 @@
         "reads" : {
           "default" : "/conversations",
           "description" : "the path of the ChatMessage rows",
+          "type" : "string"
+        },
+        "scoped" : {
+          "default" : false,
+          "description" : "the host carries only the rows of the conversation the person chose, in threads under the key ({key}:...:{conversation}); every row is drawn, each line from a person is the viewer's, and a sent line names the key, which the host files in the chosen conversation",
+          "type" : "boolean"
+        },
+        "select" : {
+          "description" : "a data model path where an answer's Details button writes the id of the line it answers (a second press writes null); a path under /_page/ reaches every surface of the page, so the details beside the chat follow the chosen answer",
           "type" : "string"
         },
         "suggestions" : {
@@ -250,6 +268,70 @@
       "required" : [ "component" ],
       "type" : "object",
       "writes" : "ChatMessage"
+    },
+    "ConversationList" : {
+      "additionalProperties" : false,
+      "description" : "A person's conversations with one agent as a navigation list (the WAI-ARIA disclosure of a list of links): New chat, a search box over the titles, and each conversation by its title (its first line from a person) and its last activity, newest first, grouped Today and Earlier. It groups the rows it reads by their key, whose last part names the conversation ({key}:...:{conversation}); choosing one, or New chat, dispatches the selectAction with {conversation}. The page keeps the choice for the browser tab and chooses it again when the page opens; a new conversation shows as New chat until its first line arrives.",
+      "element" : "agentspaces-conversation-list",
+      "entry" : "https://badmonkey.ai/agentspaces/a2ui/v1/ChatMessage",
+      "properties" : {
+        "@accessibility" : {
+          "$ref" : "#/$defs/AccessibilityAttributes"
+        },
+        "@catalogId" : {
+          "$ref" : "#/$defs/CatalogId"
+        },
+        "@metadata" : {
+          "$ref" : "#/$defs/ComponentMetadata"
+        },
+        "component" : {
+          "const" : "ConversationList"
+        },
+        "id" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the component's id, unique on its surface"
+        },
+        "key" : {
+          "description" : "the conversation key whose threads are listed; rows of other keys are left out",
+          "type" : "string"
+        },
+        "label" : {
+          "default" : "Conversations",
+          "description" : "the list's name",
+          "type" : "string"
+        },
+        "max" : {
+          "default" : 50,
+          "description" : "the newest conversations listed",
+          "maximum" : 200,
+          "minimum" : 1,
+          "type" : "integer"
+        },
+        "newLabel" : {
+          "default" : "New chat",
+          "description" : "the words of the button that starts a conversation",
+          "type" : "string"
+        },
+        "reads" : {
+          "default" : "/threads",
+          "description" : "the path of the ChatMessage-shaped rows of the person's threads",
+          "type" : "string"
+        },
+        "search" : {
+          "default" : true,
+          "description" : "a search box that filters the titles",
+          "type" : "boolean"
+        },
+        "selectAction" : {
+          "default" : "conversation.select",
+          "description" : "the action a choice dispatches with {conversation}",
+          "type" : "string"
+        }
+      },
+      "reads" : "/threads",
+      "required" : [ "component" ],
+      "type" : "object",
+      "writes" : "the selectAction"
     },
     "FilePreview" : {
       "additionalProperties" : false,

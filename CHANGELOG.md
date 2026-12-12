@@ -4,6 +4,12 @@ What changed in the A2UI records, the pen, and the open catalogs, newest first.
 
 ## Unreleased: 0.7.0
 
+- **The blocks catalog** (2026-12-12): `agentspaces-blocks` (`BlocksCatalog`): CodeBlock, Diagram, DependencyGraph, ChartBlock and TableBlock, each naming the fence languages it draws (`fences`) and drawing on its own from its `source`; `BlocksCatalog.FENCES`. `Chat.blocks` names the fences a chat's answers draw. The catalog document is pinned (`golden/blocks_catalog.json`).
+
+- **A workspace layout and a conversation list** (2026-12-11). Additive and optional; no application words.
+  - **`Publish.workspace(menu, chat, areas, kicker)`**: `options.layout` of kind `workspace`, a menu (blank for none), the chat, and one to `WORKSPACE_AREAS` (6) areas from `Publish.area`, each surface once; the menu and the details collapsible.
+  - **`agentspaces-widgets/ConversationList`** (`reads` `/threads`, `key`, `label`, `newLabel`, `search`, `max` 1 to 200, `selectAction` `conversation.select`) and the builder `Surfaces.conversationList`. **`Chat.scoped`**: a host that keeps each person's conversations apart carries only the chosen one under the key. **`Chat.select`**: the page path an answer's Details writes the id of the line it answers to. The pinned catalog document is regenerated.
+
 The cutover to A2UI 1.0, with no 0.9 reading kept (srad/agentspaces-geo.md, GEO-V-01 to V-03).
 
 - **A heatmap mark, a table filter by a path, a row action that picks, and a task-state column** (srad/agentspaces-geo.md GEO-D-08 to D-11). All additive and optional; no application words.

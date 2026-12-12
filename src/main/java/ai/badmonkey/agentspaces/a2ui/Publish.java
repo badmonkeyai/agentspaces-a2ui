@@ -240,7 +240,42 @@ public record Publish(int schemaVersion, String app, String from, List<String> s
         return Map.copyOf(m);
     }
 
-    /** One area of a {@link #conversation}: its surface, the words of its menu item, and an icon name (empty for none). */
+    /** The most areas a {@link #workspace}'s details hold. */
+    public static final int WORKSPACE_AREAS = 6;
+
+    /**
+     * {@code options.layout} as a workspace: the surface {@code menu} in a left column (blank for none), the surface
+     * {@code chat} in the centre, and the areas from {@link #area} as tabs of a details column on the right, each a whole
+     * surface. The menu and the details collapse and resize, and a host keeps their sizes; on a narrow page the menu
+     * opens from a button and the details from a drawer. One to {@value #WORKSPACE_AREAS} areas, each surface once.
+     */
+    public static Map<String, Object> workspace(String menu, String chat, List<Map<String, Object>> areas, String kicker) {
+        if (chat == null || chat.isBlank()) {
+            throw new IllegalArgumentException("a workspace names the chat's page");
+        }
+        if (areas.isEmpty() || areas.size() > WORKSPACE_AREAS) {
+            throw new IllegalArgumentException("a workspace's details hold one to " + WORKSPACE_AREAS + " areas: " + areas.size());
+        }
+        java.util.Set<String> seen = new java.util.HashSet<>(List.of(chat));
+        if (menu != null && !menu.isBlank() && !seen.add(menu)) {
+            throw new IllegalArgumentException("a workspace names a page once: " + menu);
+        }
+        for (Map<String, Object> a : areas) {
+            if (!seen.add(String.valueOf(a.get("page")))) {
+                throw new IllegalArgumentException("a workspace names a page once: " + a.get("page"));
+            }
+        }
+        Map<String, Object> m = new java.util.LinkedHashMap<>();
+        m.put("kind", "workspace");
+        if (menu != null && !menu.isBlank()) {
+            m.put("menu", Map.of("page", menu, "collapsible", true));
+        }
+        m.put("chat", Map.of("page", chat));
+        m.put("details", Map.of("collapsible", true, "areas", List.copyOf(areas)));
+        return withKicker(Map.copyOf(m), kicker);
+    }
+
+    /** One area of a {@link #conversation} or a {@link #workspace}: its surface, the words of its menu item, and an icon name (empty for none). */
     public static Map<String, Object> area(String page, String label, String icon) {
         if (page == null || page.isBlank()) {
             throw new IllegalArgumentException("an area names its page");

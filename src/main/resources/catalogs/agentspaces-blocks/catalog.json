@@ -1,0 +1,269 @@
+{
+  "$schema": "https://a2ui.org/specification/v1_0/catalog_definition.json",
+  "protocolVersion": "1.0",
+  "catalogId": "agentspaces-blocks",
+  "title": "AgentSpaces blocks catalog",
+  "description": "Blocks an agent writes inside an answer, drawn by reviewed components: highlighted code, Mermaid diagrams, dependency graphs, charts and tables. A Chat whose blocks property names a fence language draws such a fenced block of its Markdown answers with the component whose fences name it; any other block draws as code. Each component also draws on its own from its source. None runs code an agent wrote.",
+  "metadata": {
+    "extensions": {
+      "agentspaces": {
+        "version": "1"
+      }
+    }
+  },
+  "components": {
+    "CodeBlock": {
+      "description": "Code with its syntax highlighted (highlight.js's common languages, loaded the first time a block needs it), a Copy button, and the code as plain text until the highlighter arrives. Past 200 KiB it draws as plain code.",
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "CodeBlock"
+        },
+        "source": {
+          "type": "string",
+          "description": "the block's text, as an agent writes it in a fenced block"
+        },
+        "lang": {
+          "type": "string",
+          "description": "the language; empty guesses it"
+        },
+        "id": {
+          "$ref": "#/$defs/ComponentId",
+          "description": "the component's id, unique on its surface"
+        },
+        "@catalogId": {
+          "$ref": "#/$defs/CatalogId"
+        },
+        "@accessibility": {
+          "$ref": "#/$defs/AccessibilityAttributes"
+        },
+        "@metadata": {
+          "$ref": "#/$defs/ComponentMetadata"
+        }
+      },
+      "required": [
+        "component"
+      ],
+      "additionalProperties": false,
+      "element": "agentspaces-code-block",
+      "fences": [
+        "*"
+      ],
+      "reads": "",
+      "entry": "",
+      "writes": "nothing"
+    },
+    "Diagram": {
+      "description": "A Mermaid diagram (flowchart, sequence, state, class, entity-relation, Gantt) at Mermaid's strict security level with no HTML labels and no click handlers, its SVG sanitized before it enters the page, and its source in a disclosure as its text. Past 20 KiB of source or 500 edges, or when the source does not parse, it draws as code with the reason.",
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "Diagram"
+        },
+        "source": {
+          "type": "string",
+          "description": "the block's text, as an agent writes it in a fenced block"
+        },
+        "id": {
+          "$ref": "#/$defs/ComponentId",
+          "description": "the component's id, unique on its surface"
+        },
+        "@catalogId": {
+          "$ref": "#/$defs/CatalogId"
+        },
+        "@accessibility": {
+          "$ref": "#/$defs/AccessibilityAttributes"
+        },
+        "@metadata": {
+          "$ref": "#/$defs/ComponentMetadata"
+        }
+      },
+      "required": [
+        "component"
+      ],
+      "additionalProperties": false,
+      "element": "agentspaces-diagram",
+      "fences": [
+        "mermaid"
+      ],
+      "reads": "",
+      "entry": "",
+      "writes": "nothing"
+    },
+    "DependencyGraph": {
+      "description": "A graph of what depends on what, one column per depth: either lines \"a -> b\" (a comma list on either side, an optional \": label\") or JSON {nodes: [{id, label}], edges: [{from, to, label}]}; with the edges as a list for a screen reader. Past 2,000 nodes, or a source that does not read, it draws as code with the reason.",
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "DependencyGraph"
+        },
+        "source": {
+          "type": "string",
+          "description": "the block's text, as an agent writes it in a fenced block"
+        },
+        "format": {
+          "enum": [
+            "deps",
+            "graph"
+          ],
+          "default": "deps",
+          "description": "deps lines, or graph JSON"
+        },
+        "id": {
+          "$ref": "#/$defs/ComponentId",
+          "description": "the component's id, unique on its surface"
+        },
+        "@catalogId": {
+          "$ref": "#/$defs/CatalogId"
+        },
+        "@accessibility": {
+          "$ref": "#/$defs/AccessibilityAttributes"
+        },
+        "@metadata": {
+          "$ref": "#/$defs/ComponentMetadata"
+        }
+      },
+      "required": [
+        "component"
+      ],
+      "additionalProperties": false,
+      "element": "agentspaces-dependency-graph",
+      "fences": [
+        "deps",
+        "graph"
+      ],
+      "reads": "",
+      "entry": "",
+      "writes": "nothing"
+    },
+    "ChartBlock": {
+      "description": "A chart from JSON {mark, x, y, color, aggregate, sort, title, unit, rows}: the Visualize spec with its rows inline, drawn as Visualize draws it, with its table a toggle away. Past 10,000 rows, or a source that does not read, it draws as code with the reason.",
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "ChartBlock"
+        },
+        "source": {
+          "type": "string",
+          "description": "the block's text, as an agent writes it in a fenced block"
+        },
+        "id": {
+          "$ref": "#/$defs/ComponentId",
+          "description": "the component's id, unique on its surface"
+        },
+        "@catalogId": {
+          "$ref": "#/$defs/CatalogId"
+        },
+        "@accessibility": {
+          "$ref": "#/$defs/AccessibilityAttributes"
+        },
+        "@metadata": {
+          "$ref": "#/$defs/ComponentMetadata"
+        }
+      },
+      "required": [
+        "component"
+      ],
+      "additionalProperties": false,
+      "element": "agentspaces-chart-block",
+      "fences": [
+        "chart"
+      ],
+      "reads": "",
+      "entry": "",
+      "writes": "nothing"
+    },
+    "TableBlock": {
+      "description": "A table from CSV (a header row, then rows) or JSON rows [{...}]: the first 500 rows drawn and the count of the rest. Past 10,000 rows, or a source that does not read, it draws as code with the reason.",
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "TableBlock"
+        },
+        "source": {
+          "type": "string",
+          "description": "the block's text, as an agent writes it in a fenced block"
+        },
+        "format": {
+          "enum": [
+            "csv",
+            "table"
+          ],
+          "default": "csv",
+          "description": "csv text, or JSON rows"
+        },
+        "id": {
+          "$ref": "#/$defs/ComponentId",
+          "description": "the component's id, unique on its surface"
+        },
+        "@catalogId": {
+          "$ref": "#/$defs/CatalogId"
+        },
+        "@accessibility": {
+          "$ref": "#/$defs/AccessibilityAttributes"
+        },
+        "@metadata": {
+          "$ref": "#/$defs/ComponentMetadata"
+        }
+      },
+      "required": [
+        "component"
+      ],
+      "additionalProperties": false,
+      "element": "agentspaces-table-block",
+      "fences": [
+        "csv",
+        "table"
+      ],
+      "reads": "",
+      "entry": "",
+      "writes": "nothing"
+    }
+  },
+  "$defs": {
+    "ComponentId": {
+      "type": "string",
+      "description": "The id of a component on the same surface (A2UI 1.0's ComponentId): a component's own id, or the id of the child, the menu or the map it names."
+    },
+    "CatalogId": {
+      "type": "string",
+      "description": "The catalog ID for this component, overriding any surface-level default catalogId (A2UI 1.0's ComponentCommon)."
+    },
+    "AccessibilityAttributes": {
+      "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/AccessibilityAttributes",
+      "description": "A2UI 1.0's accessibility attributes: a label and a description for assistive technologies."
+    },
+    "ComponentMetadata": {
+      "type": "object",
+      "description": "Optional component-level metadata for vendor extensions, written as the component's @metadata key (A2UI 1.0's ComponentCommon).",
+      "properties": {
+        "extensions": {
+          "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/Extensions"
+        }
+      },
+      "additionalProperties": false
+    },
+    "anyComponent": {
+      "oneOf": [
+        {
+          "$ref": "#/components/CodeBlock"
+        },
+        {
+          "$ref": "#/components/Diagram"
+        },
+        {
+          "$ref": "#/components/DependencyGraph"
+        },
+        {
+          "$ref": "#/components/ChartBlock"
+        },
+        {
+          "$ref": "#/components/TableBlock"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "component"
+      }
+    }
+  }
+}

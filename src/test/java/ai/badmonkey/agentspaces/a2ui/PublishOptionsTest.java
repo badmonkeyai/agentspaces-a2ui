@@ -120,4 +120,18 @@ class PublishOptionsTest {
         assertThat(p.options()).containsKey("navigation");
         assertThat(Publish.LAYOUT).isEqualTo("layout");
     }
+
+    @Test
+    void aWorkspaceNamesItsMenuItsChatAndOneToSixAreasEachSurfaceOnce() {
+        Map<String, Object> layout = Publish.workspace("chats", "chat", List.of(Publish.area("plan", "Plan", "list"), Publish.area("about", "About", "help")), "Planner agent");
+        assertThat(layout).containsEntry("kind", "workspace").containsEntry("menu", Map.of("page", "chats", "collapsible", true))
+                .containsEntry("chat", Map.of("page", "chat")).containsEntry(Publish.KICKER, "Planner agent");
+        assertThat(((Map<?, ?>) layout.get("details")).get("areas")).isEqualTo(List.of(Map.of("page", "plan", "label", "Plan", "icon", "list"),
+                Map.of("page", "about", "label", "About", "icon", "help")));
+        assertThat(Publish.workspace("", "chat", List.of(Publish.area("a", "A", "")), "")).doesNotContainKey("menu").doesNotContainKey(Publish.KICKER);
+        assertThatThrownBy(() -> Publish.workspace("m", "", List.of(Publish.area("a", "A", "")), "")).hasMessageContaining("chat");
+        assertThatThrownBy(() -> Publish.workspace("m", "chat", List.of(), "")).hasMessageContaining("one to 6");
+        assertThatThrownBy(() -> Publish.workspace("chat", "chat", List.of(Publish.area("a", "A", "")), "")).hasMessageContaining("once");
+        assertThatThrownBy(() -> Publish.workspace("m", "chat", List.of(Publish.area("chat", "A", "")), "")).hasMessageContaining("once");
+    }
 }

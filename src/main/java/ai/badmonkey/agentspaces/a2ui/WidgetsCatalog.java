@@ -23,7 +23,8 @@ import java.util.List;
  * The open {@code agentspaces-widgets} catalog: the raw widgets of an application, each of which reads a list from the
  * surface's data model and writes an entry back through the host's callbacks with no dependency on a platform record.
  * ChatInput, FileShare, ApprovalCard and TimelineStrip, and the application components (Chat, FileTree and
- * FilePreview, of which ChatInput and FileShare are aliases through 0.6.x), as one JSON document in A2UI's catalog
+ * FilePreview, of which ChatInput and FileShare are aliases through 0.6.x, and ConversationList, a person's
+ * conversations with one agent), as one JSON document in A2UI's catalog
  * shape beside {@link VizCatalog}. A widget's {@code entry} names a record type under {@link #NAMESPACE}, and its {@code element} is
  * the custom element a renderer draws it with.
  */
@@ -33,7 +34,8 @@ public final class WidgetsCatalog {
     public static final String CATALOG_PATH = "/catalogs/agentspaces-widgets/catalog.json";
     /** The namespace of the widgets' entry types. */
     public static final String NAMESPACE = "https://badmonkey.ai/agentspaces/a2ui/v1/";
-    public static final List<String> COMPONENTS = List.of("ChatInput", "FileShare", "ApprovalCard", "TimelineStrip", "Chat", "FileTree", "FilePreview");
+    public static final List<String> COMPONENTS = List.of("ChatInput", "FileShare", "ApprovalCard", "TimelineStrip", "Chat", "FileTree", "FilePreview",
+            "ConversationList");
 
     private WidgetsCatalog() {
     }

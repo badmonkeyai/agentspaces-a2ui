@@ -1026,6 +1026,22 @@ public final class Surfaces {
     }
 
     /**
+     * A person's conversations with the agent of {@code key} over the ChatMessage rows at {@code reads} (a host's
+     * rows of the person's threads), with {@code options} of {@code label}, {@code newLabel}, {@code search},
+     * {@code max} and {@code selectAction}, each checked against the catalog.
+     */
+    public static Map<String, Object> conversationList(String id, String key, String reads, Map<String, Object> options) {
+        WidgetsCatalog.check("ConversationList", options);
+        Map<String, Object> m = viz(id, "ConversationList");
+        m.put("reads", reads == null || reads.isBlank() ? "/threads" : reads);
+        if (key != null && !key.isBlank()) {
+            m.put("key", key);
+        }
+        m.putAll(new java.util.TreeMap<>(options));
+        return checked(m);
+    }
+
+    /**
      * One file by its media type: {@code file} a SharedFile id, or {@code Map.of("@path", ...)}
      * where a tree puts the person's choice, and {@code options} of {@code files}, {@code maxBytes} (at most 16 MiB),
      * {@code csvRows} and {@code kinds}, each checked against the catalog.

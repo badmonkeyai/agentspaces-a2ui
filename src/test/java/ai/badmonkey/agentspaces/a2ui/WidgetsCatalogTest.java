@@ -46,7 +46,7 @@ class WidgetsCatalogTest {
         assertThat(catalog.path("catalogId").asText()).isEqualTo(WidgetsCatalog.ID);
         assertThat(catalog.path("title").asText()).isEqualTo("AgentSpaces widgets catalog");
         assertThat(WidgetsCatalog.componentNames()).containsExactlyElementsOf(WidgetsCatalog.COMPONENTS)
-                .containsExactly("ChatInput", "FileShare", "ApprovalCard", "TimelineStrip", "Chat", "FileTree", "FilePreview");
+                .containsExactly("ChatInput", "FileShare", "ApprovalCard", "TimelineStrip", "Chat", "FileTree", "FilePreview", "ConversationList");
         Map<String, List<String>> expected = Map.of(
                 "ChatInput", List.of("/conversations", WidgetsCatalog.NAMESPACE + "ChatMessage", "agentspaces-chat-input"),
                 "FileShare", List.of("/files", WidgetsCatalog.NAMESPACE + "SharedFile", "agentspaces-file-share"),
@@ -54,7 +54,8 @@ class WidgetsCatalogTest {
                 "TimelineStrip", List.of("/events", "", "agentspaces-timeline-strip"),
                 "Chat", List.of("/conversations", WidgetsCatalog.NAMESPACE + "ChatMessage", "agentspaces-chat"),
                 "FileTree", List.of("/files", WidgetsCatalog.NAMESPACE + "SharedFile", "agentspaces-file-tree"),
-                "FilePreview", List.of("/files", WidgetsCatalog.NAMESPACE + "SharedFile", "agentspaces-file-preview"));
+                "FilePreview", List.of("/files", WidgetsCatalog.NAMESPACE + "SharedFile", "agentspaces-file-preview"),
+                "ConversationList", List.of("/threads", WidgetsCatalog.NAMESPACE + "ChatMessage", "agentspaces-conversation-list"));
         for (Map.Entry<String, List<String>> e : expected.entrySet()) {
             JsonNode c = catalog.path("components").path(e.getKey());
             assertThat(c.path("reads").asText()).as(e.getKey()).isEqualTo(e.getValue().get(0));
@@ -185,5 +186,20 @@ class WidgetsCatalogTest {
                 .hasMessageContaining("title binds with A2UI 1.0");
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> Surfaces.titleBar("b", java.util.Map.of("call", "formatDate", "args", java.util.Map.of()), "", "", null, java.util.List.of(), ""))
                 .hasMessageContaining("@call");
+    }
+
+    @Test
+    void aConversationListGroupsAPersonsThreadsAndAScopedChatDrawsTheChosenOne() {
+        Map<String, Object> list = Surfaces.conversationList("chats", "agent-x", "", Map.of("newLabel", "New question", "max", 20));
+        assertThat(list).containsEntry("component", "ConversationList").containsEntry("reads", "/threads").containsEntry("key", "agent-x")
+                .containsEntry("newLabel", "New question").containsEntry("max", 20);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> Surfaces.conversationList("chats", "agent-x", "", Map.of("everyone", true)))
+                .isInstanceOf(IllegalArgumentException.class);
+        JsonNode props = WidgetsCatalog.catalog().path("components").path("ConversationList").path("properties");
+        assertThat(props.path("selectAction").path("default").asText()).isEqualTo("conversation.select");
+        assertThat(props.path("max").path("maximum").asInt()).isEqualTo(200);
+        JsonNode scoped = WidgetsCatalog.catalog().path("components").path("Chat").path("properties").path("scoped");
+        assertThat(scoped.path("type").asText()).isEqualTo("boolean");
+        assertThat(scoped.path("default").asBoolean()).isFalse();
     }
 }
