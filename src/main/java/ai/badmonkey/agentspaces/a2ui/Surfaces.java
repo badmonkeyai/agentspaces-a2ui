@@ -26,7 +26,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import java.time.Duration;
 import java.time.InstantSource;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -53,7 +52,9 @@ public final class Surfaces {
     private final Duration lease;
     private final Duration updateLease;
     private final Map<String, Long> seq = new ConcurrentHashMap<>();
-    private final Set<String> seen = new HashSet<>();
+    /** The most action keys a pen remembers; the oldest key goes first once the pen holds this many. */
+    public static final int MAX_SEEN_ACTIONS = 10_000;
+    private final SeenKeys seen = new SeenKeys(MAX_SEEN_ACTIONS);
 
     public Surfaces(Space views, String app, InstantSource clock) {
         this(views, app, clock, Duration.ofDays(1));
@@ -188,12 +189,18 @@ public final class Surfaces {
     public List<SurfaceAction> actions() {
         List<SurfaceAction> out = new ArrayList<>();
         for (SurfaceAction a : views.readAll(Template.of(SurfaceAction.class), 500)) {
-            // a call's id tells two calls of one function apart even when the host stamped both with the same instant
-            if (app.equals(a.app()) && seen.add(a.surfaceId() + "|" + a.at() + "|" + a.action().getOrDefault("name", "") + "|" + a.functionCallId())) {
+            // the session tells two people's clicks at the same instant apart, and a call's id tells two calls of one
+            // function apart even when the host stamped both with the same instant
+            if (app.equals(a.app()) && seen.add(actionKey(a))) {
                 out.add(a);
             }
         }
         return out;
+    }
+
+    /** The key that tells one action apart from every other: the session, the surface, the instant, the name and the call's id. */
+    static String actionKey(SurfaceAction a) {
+        return a.session() + "|" + a.surfaceId() + "|" + a.at() + "|" + a.action().getOrDefault("name", "") + "|" + a.functionCallId();
     }
 
     /**
@@ -306,6 +313,9 @@ public final class Surfaces {
         }
         if (RENDERER_FUNCTIONS.contains(name)) {
             throw new IllegalArgumentException("'" + name + "' is a function the renderer runs itself (the basic catalog's); name the agent's function otherwise");
+        }
+        if (VizCatalog.FUNCTIONS.contains(name)) {
+            throw new IllegalArgumentException("'" + name + "' is a client function the renderer runs itself (" + VizCatalog.ID + "'s); name the agent's function otherwise");
         }
         Map<String, Object> call = new LinkedHashMap<>();
         call.put("@call", name);
@@ -526,13 +536,37 @@ public final class Surfaces {
 
     private static void checkTableAction(Object value) {
         if (!(value instanceof Map<?, ?> a) || !(a.get("action") instanceof String action) || action.isBlank()
-                || !(a.get("label") instanceof String label) || label.isBlank() || !List.of("action", "label", "pick").containsAll(a.keySet())) {
-            throw new IllegalArgumentException("a DataTable's row action is {action, label}, both words, and an optional pick: " + value);
+                || !(a.get("label") instanceof String label) || label.isBlank() || !List.of("action", "label", "pick", "open").containsAll(a.keySet())) {
+            throw new IllegalArgumentException("a DataTable's row action is {action, label}, both words, and optional pick/open: " + value);
         }
         if (a.containsKey("pick") && !(a.get("pick") instanceof Map<?, ?> p && List.of("from", "map", "dispatch").containsAll(p.keySet())
                 && p.get("from") instanceof String from && !from.isBlank() && (!p.containsKey("map") || p.get("map") instanceof String)
                 && (!p.containsKey("dispatch") || p.get("dispatch") instanceof Boolean))) {
             throw new IllegalArgumentException("a DataTable row action's pick is {from: <the row's column that lists the keys>, map?, dispatch?: <boolean>}: " + a.get("pick"));
+        }
+        if (a.containsKey("open")) {
+            checkOpenTarget(a.get("open"), true, "a DataTable row action's open");
+        }
+    }
+
+    /** Checks an optional {@code {page, tab?}} open target (with {@code requirePage} false when targeting a tab in the current window). */
+    public static void checkOpenTarget(Object value, boolean requirePage, String where) {
+        if (!(value instanceof Map<?, ?> o) || !List.of("page", "tab").containsAll(o.keySet())) {
+            throw new IllegalArgumentException(where + " is {page, tab?}: " + value);
+        }
+        boolean hasPage = o.get("page") instanceof String p && !p.isBlank();
+        boolean hasTab = o.get("tab") instanceof String t && !t.isBlank();
+        if (o.containsKey("page") && !hasPage) {
+            throw new IllegalArgumentException(where + ".page is a non-blank page id: " + value);
+        }
+        if (o.containsKey("tab") && !hasTab) {
+            throw new IllegalArgumentException(where + ".tab is a non-blank tab title: " + value);
+        }
+        if (requirePage && !hasPage) {
+            throw new IllegalArgumentException(where + " names a page id: " + value);
+        }
+        if (!hasPage && !hasTab) {
+            throw new IllegalArgumentException(where + " names a page or a tab: " + value);
         }
     }
 
@@ -1112,7 +1146,7 @@ public final class Surfaces {
     }
 
     /** The properties only a heatmap reads (GEO-D-08). */
-    public static final List<String> HEATMAP_OPTIONS = List.of("row", "xOrder", "rowOrder", "facet", "pick", "map", "focus", "cellAction", "selected");
+    public static final List<String> HEATMAP_OPTIONS = List.of("row", "xOrder", "rowOrder", "facet", "pick", "map", "focus", "cellAction", "cellLabel", "cellOpen", "selected");
     /** The most small multiples a heatmap draws. */
     public static final int MAX_FACETS = 8;
     /** The most categories a heatmap's xOrder or rowOrder lists (the catalog's maxItems). */
@@ -1178,10 +1212,13 @@ public final class Surfaces {
                 throw new IllegalArgumentException("a heatmap's " + k + " lists at most " + MAX_HEAT_CATEGORIES + " categories, not " + l.size());
             }
         }
-        for (String k : List.of("facet", "map", "focus", "cellAction")) {
+        for (String k : List.of("facet", "map", "focus", "cellAction", "cellLabel")) {
             if (m.containsKey(k) && !(m.get(k) instanceof String v && !v.isBlank())) {
                 throw new IllegalArgumentException("a heatmap's " + k + " is a column or a name: " + m.get(k));
             }
+        }
+        if (m.containsKey("cellOpen")) {
+            checkOpenTarget(m.get("cellOpen"), false, "a heatmap's cellOpen");
         }
         if (m.containsKey("selected") && !(m.get("selected") instanceof String sel && sel.startsWith("/"))) {
             throw new IllegalArgumentException("a heatmap's selected is a data model path such as /slot: " + m.get("selected"));

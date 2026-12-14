@@ -243,6 +243,10 @@
       },
       "additionalProperties": false
     },
+    "anyFunction": {
+      "description": "This catalog declares no functions of its own; a surface calls the basic catalog's functions, so no function call validates against this catalog alone.",
+      "not": {}
+    },
     "anyComponent": {
       "oneOf": [
         {

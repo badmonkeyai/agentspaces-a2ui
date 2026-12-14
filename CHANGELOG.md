@@ -2,7 +2,14 @@
 
 What changed in the A2UI records, the pen, and the open catalogs, newest first.
 
-## Unreleased: 0.7.0
+## Unreleased: 0.8.0
+
+- **Hardening and the canonical generation profile** (2026-12-14). Additive, except that a menu item's `checked` no longer takes text.
+  - **`Surfaces.actions()`** remembers at most `MAX_SEEN_ACTIONS` (10,000) keys, forgets the oldest first, and is safe to call from several threads. The key names the session, so two people's clicks at the same instant are both handed out.
+  - **`agentspaces-blocks`** declares `$defs.anyFunction`, as A2UI 1.0's catalog definition asks, and joins the closed-catalog conformance test. `golden/blocks_catalog.json` is regenerated.
+  - **`Menu.items[].checked`** and the submenu leaf's `checked` take a boolean or a binding (`$defs.BooleanOrBinding`). Text such as `"false"` drew as checked, so it is refused now.
+  - **Deprecations.** `Chart`, `Map`, `Graph` and `Conversation` (viz) and `ChatInput` and `FileShare` (widgets) say `deprecated: true`. They still validate and draw. `VizCatalog.DEPRECATED` and `WidgetsCatalog.DEPRECATED` list them. `golden/widgets_catalog.json` is regenerated.
+  - **`CatalogProfile`** and `/catalogs/profile.json`: the current components of the open catalogs, each with `whenToUse`, `pairsWith`, `dataShape` and `a11yNote` hints for generators and palettes, and the replacement of each deprecated component. The document is pinned (`golden/catalog_profile.json`).
 
 - **The blocks catalog** (2026-12-12): `agentspaces-blocks` (`BlocksCatalog`): CodeBlock, Diagram, DependencyGraph, ChartBlock and TableBlock, each naming the fence languages it draws (`fences`) and drawing on its own from its `source`; `BlocksCatalog.FENCES`. `Chat.blocks` names the fences a chat's answers draw. The catalog document is pinned (`golden/blocks_catalog.json`).
 

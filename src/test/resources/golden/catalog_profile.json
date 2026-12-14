@@ -1,0 +1,182 @@
+{
+  "catalogs" : {
+    "agentspaces-blocks" : {
+      "ChartBlock" : {
+        "a11yNote" : "Its table is a toggle away, as for Visualize.",
+        "dataShape" : "source: JSON {mark, x, y, color, aggregate, sort, title, unit, rows}.",
+        "pairsWith" : [ "TableBlock", "Prose" ],
+        "whenToUse" : "A chart whose rows travel inline inside an answer."
+      },
+      "CodeBlock" : {
+        "a11yNote" : "The Copy button has a name, and the code stays plain text until the highlighter loads.",
+        "dataShape" : "source: the code as text; lang: an optional language name.",
+        "pairsWith" : [ "Prose", "Chat" ],
+        "whenToUse" : "Source code shown with its syntax highlighted."
+      },
+      "DependencyGraph" : {
+        "a11yNote" : "The edges are also a list for a screen reader.",
+        "dataShape" : "source: lines \"a -> b\", or JSON {nodes, edges}.",
+        "pairsWith" : [ "Prose", "Chat" ],
+        "whenToUse" : "What depends on what, one column per depth."
+      },
+      "Diagram" : {
+        "a11yNote" : "The source stays in a disclosure as the diagram's text.",
+        "dataShape" : "source: Mermaid text.",
+        "pairsWith" : [ "Prose", "Chat" ],
+        "whenToUse" : "A Mermaid flowchart, sequence, state, class, entity-relation or Gantt diagram."
+      },
+      "TableBlock" : {
+        "a11yNote" : "It draws a real table with header cells.",
+        "dataShape" : "source: CSV with a header row, or JSON rows.",
+        "pairsWith" : [ "ChartBlock", "Prose" ],
+        "whenToUse" : "A table whose rows travel inline inside an answer."
+      }
+    },
+    "agentspaces-viz" : {
+      "DataTable" : {
+        "a11yNote" : "Each column header is a sort button; give every row action a label that names what it does.",
+        "dataShape" : "rows: a list of flat objects; columns: each a key, a label and an optional format.",
+        "pairsWith" : [ "Toolbar", "KeyValue", "Visualize" ],
+        "whenToUse" : "A list of records a person scans, sorts, filters and acts on, row by row."
+      },
+      "Form" : {
+        "a11yNote" : "Every field has a visible label, and an error names its field.",
+        "dataShape" : "fragment: a schema fragment of the data catalog; fields: optional field names in order.",
+        "pairsWith" : [ "KeyValue", "Notice", "Toolbar" ],
+        "whenToUse" : "Capture or edit one record against a schema fragment, submitted as an action."
+      },
+      "GraphView" : {
+        "a11yNote" : "Pair the graph with a table of its edges so a screen reader can follow the links.",
+        "dataShape" : "nodes: a list of {id, label, kind}; edges: a list of {source, target, rel}; or GeoFeatures with their links.",
+        "pairsWith" : [ "KeyValue", "DataTable" ],
+        "whenToUse" : "Relationships between things: dependencies, lineage, or who works with whom."
+      },
+      "KeyValue" : {
+        "a11yNote" : "Labels read as terms and values as their descriptions.",
+        "dataShape" : "items: a list of {label, value or path}; or path: an object whose fields it lists.",
+        "pairsWith" : [ "DataTable", "Form" ],
+        "whenToUse" : "The facts of one record as label and value pairs: a detail pane or a summary."
+      },
+      "Menu" : {
+        "a11yNote" : "It follows the WAI-ARIA Menu Button pattern; a checked item is a boolean or a binding.",
+        "dataShape" : "items: a list of {id, label, group?, checked?, action?}, or a path to such a list.",
+        "pairsWith" : [ "TitleBar", "Toolbar", "DataTable" ],
+        "whenToUse" : "A menu behind a button, an overflow, or a context menu on a row or a file."
+      },
+      "Notice" : {
+        "a11yNote" : "The severity shows as a word and an icon, never colour alone.",
+        "dataShape" : "status, title and text as literals or paths.",
+        "pairsWith" : [ "Form", "Toolbar" ],
+        "whenToUse" : "A status message for the page: a success, a warning, or an error."
+      },
+      "Notification" : {
+        "a11yNote" : "Severity shows as a word and an icon, never colour alone.",
+        "dataShape" : "items: a path to alert rows with a severity, a title and a key; groupBy names a column.",
+        "pairsWith" : [ "Notice", "DataTable" ],
+        "whenToUse" : "Alerts or incidents a person acknowledges or routes."
+      },
+      "Prose" : {
+        "a11yNote" : "Use headings in order and link text that names its target.",
+        "dataShape" : "text: Markdown, or a path to it.",
+        "pairsWith" : [ "Report", "Notice" ],
+        "whenToUse" : "Explanatory text written in Markdown."
+      },
+      "Report" : {
+        "a11yNote" : "Each section has a heading, so the document has an outline.",
+        "dataShape" : "sections: a list of {title, text as Markdown, or a chart, table, graph or map}.",
+        "pairsWith" : [ "Prose", "Visualize", "DataTable" ],
+        "whenToUse" : "A document a person reads, exports as Markdown or prints to PDF."
+      },
+      "Split" : {
+        "a11yNote" : "The separator moves by keyboard, following the WAI-ARIA Window Splitter pattern.",
+        "dataShape" : "panes: a list of {id, child, size, min?, collapsible?}.",
+        "pairsWith" : [ "DataTable", "KeyValue", "Chat" ],
+        "whenToUse" : "Two or three panes side by side or stacked, which a person resizes."
+      },
+      "Stat" : {
+        "a11yNote" : "The status shows as a word as well as a colour.",
+        "dataShape" : "value: a number or a path to one; label, unit, delta and status as words.",
+        "pairsWith" : [ "Visualize", "DataTable" ],
+        "whenToUse" : "One headline figure: a count, a total, or a rate, with its change."
+      },
+      "Timeline" : {
+        "a11yNote" : "Give each event a label that reads on its own, with its time in words.",
+        "dataShape" : "events: a path to rows of {at, lane, title}; lanes: an optional path to lane names in order.",
+        "pairsWith" : [ "DataTable", "KeyValue" ],
+        "whenToUse" : "Events on lanes over a span of time: a schedule, an incident, or a history."
+      },
+      "TitleBar" : {
+        "a11yNote" : "Use one TitleBar per page; its status line is a live region.",
+        "dataShape" : "title as words or a path; status: a path to WorkingOn rows.",
+        "pairsWith" : [ "Menu", "Split" ],
+        "whenToUse" : "The page's one bar: the app's name, its status and its main actions."
+      },
+      "Toolbar" : {
+        "a11yNote" : "Each action has a label; a confirm step opens a modal dialog that takes focus.",
+        "dataShape" : "actions: a list of {label, action, context?, confirm?}.",
+        "pairsWith" : [ "DataTable", "Form", "Menu" ],
+        "whenToUse" : "A row of commands for a page or a selection, with an optional confirm step."
+      },
+      "Visualize" : {
+        "a11yNote" : "Keep the table view on; a chart never carries meaning by colour alone, and four series or fewer get direct labels.",
+        "dataShape" : "rows: a list of flat objects; x names a column, y one column or several, color an optional column that splits the series.",
+        "pairsWith" : [ "DataTable", "Stat", "Toolbar" ],
+        "whenToUse" : "A chart of one table: compare categories, show a trend over time, or show a matrix as a heatmap."
+      },
+      "Window" : {
+        "a11yNote" : "The header buttons have names, and a minimized window stays reachable by keyboard.",
+        "dataShape" : "child: one component id; title as words.",
+        "pairsWith" : [ "DataTable", "KeyValue", "Chat" ],
+        "whenToUse" : "A movable panel over a map or a workspace, which a person minimizes and restores."
+      }
+    },
+    "agentspaces-widgets" : {
+      "ApprovalCard" : {
+        "a11yNote" : "The choices are buttons with names that say the vote they cast.",
+        "dataShape" : "The host reads the pending vote; the component takes no data of its own.",
+        "pairsWith" : [ "TimelineStrip", "Notice" ],
+        "whenToUse" : "A ballot a person casts over the vote capability."
+      },
+      "Chat" : {
+        "a11yNote" : "New answers arrive in a live region, and the Send box has a label.",
+        "dataShape" : "Reads ChatMessage rows of one key; writes a person's line through the page's write action.",
+        "pairsWith" : [ "ConversationList", "FileTree", "FilePreview" ],
+        "whenToUse" : "A conversation with an agent."
+      },
+      "ConversationList" : {
+        "a11yNote" : "Each conversation is a link with its title and its last activity in words.",
+        "dataShape" : "Reads ChatMessage rows and groups them by key.",
+        "pairsWith" : [ "Chat" ],
+        "whenToUse" : "A person's conversations with one agent, as navigation."
+      },
+      "FilePreview" : {
+        "a11yNote" : "A file too large to preview offers a Download button with a name.",
+        "dataShape" : "file: a SharedFile or a path to one.",
+        "pairsWith" : [ "FileTree", "Chat" ],
+        "whenToUse" : "One file drawn by its media type."
+      },
+      "FileTree" : {
+        "a11yNote" : "It follows the WAI-ARIA Tree View pattern; badges are words, not only icons.",
+        "dataShape" : "Reads SharedFile rows; folders come from each file's path.",
+        "pairsWith" : [ "FilePreview", "Chat" ],
+        "whenToUse" : "Files a person browses, uploads, downloads and shares."
+      },
+      "TimelineStrip" : {
+        "a11yNote" : "Each step reads as words with its time.",
+        "dataShape" : "events: a list of request events, oldest first.",
+        "pairsWith" : [ "ApprovalCard", "KeyValue" ],
+        "whenToUse" : "The steps a request went through, in order."
+      }
+    }
+  },
+  "description" : "The canonical generation profile of the open catalogs: the current components only, each with hints a generator or a palette reads (when to use it, what it pairs with, the shape of the data it reads, and a note on accessibility). A deprecated component is left out and named under replacedBy.",
+  "profileVersion" : 1,
+  "replacedBy" : {
+    "agentspaces-viz/Chart" : "agentspaces-viz/Visualize",
+    "agentspaces-viz/Conversation" : "agentspaces-widgets/Chat",
+    "agentspaces-viz/Graph" : "agentspaces-viz/GraphView",
+    "agentspaces-viz/Map" : "agentspaces-geo/GeoMap",
+    "agentspaces-widgets/ChatInput" : "agentspaces-widgets/Chat",
+    "agentspaces-widgets/FileShare" : "agentspaces-widgets/FileTree"
+  }
+}

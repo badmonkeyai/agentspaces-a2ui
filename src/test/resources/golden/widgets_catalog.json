@@ -224,6 +224,7 @@
     },
     "ChatInput" : {
       "additionalProperties" : false,
+      "deprecated" : true,
       "description" : "a thread per key as chat bubbles, replies, attachments, suggested questions; an alias of Chat through 0.6.x, drawn by it",
       "element" : "agentspaces-chat-input",
       "entry" : "https://badmonkey.ai/agentspaces/a2ui/v1/ChatMessage",
@@ -393,6 +394,7 @@
     },
     "FileShare" : {
       "additionalProperties" : false,
+      "deprecated" : true,
       "description" : "upload to the content swarm, list, download, share; an alias of FileTree through 0.6.x, drawn by it as a flat list",
       "element" : "agentspaces-file-share",
       "entry" : "https://badmonkey.ai/agentspaces/a2ui/v1/SharedFile",

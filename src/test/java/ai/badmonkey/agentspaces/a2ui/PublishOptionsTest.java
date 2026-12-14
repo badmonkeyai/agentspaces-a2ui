@@ -134,4 +134,37 @@ class PublishOptionsTest {
         assertThatThrownBy(() -> Publish.workspace("chat", "chat", List.of(Publish.area("a", "A", "")), "")).hasMessageContaining("once");
         assertThatThrownBy(() -> Publish.workspace("m", "chat", List.of(Publish.area("chat", "A", "")), "")).hasMessageContaining("once");
     }
+
+    /**
+     * The composable shell's options: a navigation of any of four kinds with the URL state keys, a page's grid with its
+     * spans, and a master-detail with its defaults; each refuses what a host could not draw.
+     */
+    @Test
+    void theShellGridAndMasterDetailOptionsCarryWhatAHostDraws() {
+        Map<String, Object> shell = Publish.shell("bottom-bar", List.of(Publish.navPage("intake", "Intake", ""), Publish.navPage("cases", "Cases", "list")), List.of("selectedId", "peril"));
+        assertThat(shell).containsKeys("nav", "urlState");
+        assertThat(((Map<?, ?>) shell.get("nav")).get("kind")).isEqualTo("bottom-bar");
+        assertThat(((Map<?, ?>) shell.get("urlState")).get("keys")).isEqualTo(List.of("selectedId", "peril"));
+        assertThat(Publish.shell(null, List.of(), List.of("status"))).containsOnlyKeys("urlState");
+        assertThatThrownBy(() -> Publish.shell("sidebar", List.of(Publish.navPage("a", "A", "")), List.of())).hasMessageContaining("sidebar");
+        assertThatThrownBy(() -> Publish.shell("rail", List.of(), List.of())).hasMessageContaining("pages");
+        assertThatThrownBy(() -> Publish.shell("rail", List.of(Publish.navPage("a", "A", "")), List.of("a b"))).hasMessageContaining("URL state key");
+
+        Map<String, Object> grid = Publish.grid(0, "", List.of(Publish.gridArea("kpis", "KPIs", 12, 0, 0, 0), Publish.gridArea("byPeril", "", 6, 2, 6, 1)));
+        assertThat(grid).containsEntry("kind", "grid").containsEntry("columns", 12).containsEntry("gap", "md");
+        assertThat((List<Object>) grid.get("areas")).containsExactly(Map.<String, Object>of("surface", "kpis", "label", "KPIs", "colSpan", 12),
+                Map.<String, Object>of("surface", "byPeril", "colSpan", 6, "rowSpan", 2, "mdSpan", 6, "smSpan", 1));
+        assertThatThrownBy(() -> Publish.grid(13, "md", List.of(Publish.gridArea("a", "", 0, 0, 0, 0)))).hasMessageContaining("1 to 12");
+        assertThatThrownBy(() -> Publish.grid(12, "xl", List.of(Publish.gridArea("a", "", 0, 0, 0, 0)))).hasMessageContaining("gap");
+        assertThatThrownBy(() -> Publish.grid(12, "md", List.of(Publish.gridArea("a", "", 0, 0, 0, 0), Publish.gridArea("a", "", 0, 0, 0, 0)))).hasMessageContaining("once");
+        assertThatThrownBy(() -> Publish.gridArea("a", "", 0, 0, 7, 0)).hasMessageContaining("mdSpan");
+
+        Map<String, Object> md = Publish.masterDetail("caseList", "caseDossier", "", "38%", "", "Select a record.", "Cases", "Case");
+        assertThat(md).containsEntry("mode", "auto").containsEntry("selectionPath", "/_page/selectedId").containsEntry("masterSize", "38%")
+                .containsEntry("emptyDetail", "Select a record.").containsEntry("detailLabel", "Case");
+        assertThatThrownBy(() -> Publish.masterDetail("a", "a", "", "", "", "", "", "")).hasMessageContaining("two surfaces");
+        assertThatThrownBy(() -> Publish.masterDetail("a", "b", "sideways", "", "", "", "", "")).hasMessageContaining("mode");
+        assertThatThrownBy(() -> Publish.masterDetail("a", "b", "", "wide", "", "", "", "")).hasMessageContaining("masterSize");
+        assertThatThrownBy(() -> Publish.masterDetail("a", "b", "", "", "/rows/0", "", "", "")).hasMessageContaining("page value");
+    }
 }

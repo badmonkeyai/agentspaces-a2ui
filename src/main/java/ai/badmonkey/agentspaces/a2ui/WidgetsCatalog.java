@@ -36,6 +36,8 @@ public final class WidgetsCatalog {
     public static final String NAMESPACE = "https://badmonkey.ai/agentspaces/a2ui/v1/";
     public static final List<String> COMPONENTS = List.of("ChatInput", "FileShare", "ApprovalCard", "TimelineStrip", "Chat", "FileTree", "FilePreview",
             "ConversationList");
+    /** The components this catalog keeps for older surfaces and marks {@code deprecated: true}; generators leave them out ({@link CatalogProfile}). */
+    public static final List<String> DEPRECATED = List.of("ChatInput", "FileShare");
 
     private WidgetsCatalog() {
     }

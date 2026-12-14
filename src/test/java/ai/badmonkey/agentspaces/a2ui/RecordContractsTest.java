@@ -108,7 +108,11 @@ class RecordContractsTest {
                 // GEO-V-07: an agent's answer to a page's function call; a null value is the answer of a function that returns nothing
                 of(FunctionResponse.class, nullable("functionCallId", "call-1", "value", "ok", "error", null), "app", R, "surfaceId", R, "session", "", "functionCallId", R,
                         "value", T, "error", T, "at", NOW),
-                of(FunctionResponse.Failure.class, Map.of("code", "NOT_FOUND"), "code", R, "message", ""));
+                of(FunctionResponse.Failure.class, Map.of("code", "NOT_FOUND"), "code", R, "message", ""),
+                // the canonical generation profile's hints and entries
+                of(CatalogProfile.Hints.class, Map.of(), "whenToUse", "", "pairsWith", List.of(), "dataShape", "", "a11yNote", ""),
+                of(CatalogProfile.Entry.class, Map.of("hints", new CatalogProfile.Hints("", List.of(), "", "")), "catalogId", R, "component", R, "description", "",
+                        "hints", new CatalogProfile.Hints("", List.of(), "", "")));
         List<Class<?>> records = new ArrayList<>(recordsOf(Surface.class));
         records.addAll(recordsOf(ChatMessage.class));
         assertThat(table.stream().map(Row::type).distinct().toList()).as("every record of the two packages has a row").containsExactlyInAnyOrderElementsOf(records);

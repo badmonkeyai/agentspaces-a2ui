@@ -19,6 +19,7 @@
   "components": {
     "Chart": {
       "description": "One chart of one kind over series bound to the data model; hues in fixed order from the look and feel; a legend for two series or more; a table view beside it.",
+      "deprecated": true,
       "type": "object",
       "properties": {
         "component": {
@@ -229,6 +230,28 @@
           "minLength": 1,
           "description": "a heatmap's action, dispatched by a click on a cell or Enter on it with {row: the cell's first row, x, y: the cell's row category, value, facet}"
         },
+        "cellLabel": {
+          "type": "string",
+          "minLength": 1,
+          "description": "a heatmap's column whose value is appended to each cell's hover tooltip and accessible label"
+        },
+        "cellOpen": {
+          "type": "object",
+          "description": "optional GeoLayout window and/or tab title to open and raise when a heatmap cell is clicked",
+          "properties": {
+            "page": {
+              "type": "string",
+              "minLength": 1,
+              "description": "the page id of the GeoLayout window to open and raise (defaults to the current window)"
+            },
+            "tab": {
+              "type": "string",
+              "minLength": 1,
+              "description": "optional tab title to activate inside that window"
+            }
+          },
+          "additionalProperties": false
+        },
         "selected": {
           "type": "string",
           "pattern": "^/",
@@ -346,6 +369,26 @@
                   "from"
                 ],
                 "additionalProperties": false
+              },
+              "open": {
+                "type": "object",
+                "description": "optional GeoLayout window (and optional tab title) to open and raise when the action runs",
+                "properties": {
+                  "page": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "the page id of the GeoLayout window to open and raise"
+                  },
+                  "tab": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "optional tab title to activate inside that window"
+                  }
+                },
+                "required": [
+                  "page"
+                ],
+                "additionalProperties": false
               }
             },
             "required": [
@@ -455,6 +498,7 @@
     },
     "Map": {
       "description": "A map of layers over the surface's data: icons that move as a key's position changes, tracks, areas (geofences), heat, GeoJSON, markers; alert boxes near their keys; a legend and a table view; a marker action and an alert action.",
+      "deprecated": true,
       "type": "object",
       "properties": {
         "component": {
@@ -601,6 +645,7 @@
     },
     "Graph": {
       "description": "Nodes and edges bound to the data model, laid out in columns, by force, or as a tree; a node action. Rows marked lit: true light a path: a lit node draws lit, and when any edge row is lit an edge lights only when it is lit, hovered, or touches the hovered or focused node; a lit node's and a lit edge's accessible text add \", on the path\".",
+      "deprecated": true,
       "type": "object",
       "properties": {
         "component": {
@@ -1036,6 +1081,7 @@
     },
     "Conversation": {
       "description": "A chat with an agent: the lines of one key from the data model, newest last; a line typed is written as a ChatMessage through the page's write action. An alias of the widgets catalog's Chat through 0.6.x, drawn by it.",
+      "deprecated": true,
       "type": "object",
       "properties": {
         "component": {
@@ -1436,7 +1482,7 @@
                     "default": false
                   },
                   "checked": {
-                    "$ref": "#/$defs/TextOrBinding",
+                    "$ref": "#/$defs/BooleanOrBinding",
                     "description": "true or false, or {\"@path\": ...} into the data model"
                   },
                   "action": {
@@ -1563,6 +1609,404 @@
       "additionalProperties": false
     }
   },
+  "functions": {
+    "setValue": {
+      "type": "object",
+      "description": "Writes a value into the page's state (/_page/...) or the surface's form (/form/...), as a row's click selects it or a button opens a drawer. It never writes the data an agent wrote, and it runs only on a person's press.",
+      "properties": {
+        "@call": {
+          "const": "setValue"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^/(_page|form)(/[^/]+)+$",
+              "description": "a JSON pointer under /_page/ (the page's state) or /form/ (the surface's form)"
+            },
+            "value": {
+              "description": "a literal, a binding or a call, resolved when the person presses"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "path"
+          ]
+        }
+      },
+      "required": [
+        "@call",
+        "args"
+      ],
+      "returnType": "void",
+      "allowedCallers": "rendererOnly",
+      "requiresUserActivation": true
+    },
+    "toggleFilter": {
+      "type": "object",
+      "description": "Adds a value to the page's filter on a field (/_page/filters/<field>), or removes it when it is there: a chart's mark, a table's row or a board's lane filters the page's other views (cross-filtering).",
+      "properties": {
+        "@call": {
+          "const": "toggleFilter"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "field": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+                },
+                {
+                  "type": "object",
+                  "description": "A2UI 1.0's data binding, resolved when the person presses",
+                  "properties": {
+                    "@path": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "@path"
+                  ],
+                  "additionalProperties": false
+                }
+              ],
+              "description": "the field the filter is on"
+            },
+            "value": {
+              "description": "a literal, a binding or a call, resolved when the person presses"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "field",
+            "value"
+          ]
+        }
+      },
+      "required": [
+        "@call",
+        "args"
+      ],
+      "returnType": "void",
+      "allowedCallers": "rendererOnly",
+      "requiresUserActivation": true
+    },
+    "clearFilters": {
+      "type": "object",
+      "description": "Clears the page's filters on the fields named, or every filter.",
+      "properties": {
+        "@call": {
+          "const": "clearFilters"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 64
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "@call"
+      ],
+      "returnType": "void",
+      "allowedCallers": "rendererOnly",
+      "requiresUserActivation": true
+    },
+    "openPage": {
+      "type": "object",
+      "description": "Moves to a page of the app's shell and sets page values first (each params key becomes /_page/<key>).",
+      "properties": {
+        "@call": {
+          "const": "openPage"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "page": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "description": "A2UI 1.0's data binding, resolved when the person presses",
+                  "properties": {
+                    "@path": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "@path"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "params": {
+              "type": "object",
+              "additionalProperties": {
+                "description": "a literal, a binding or a call, resolved when the person presses"
+              },
+              "maxProperties": 32
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "page"
+          ]
+        }
+      },
+      "required": [
+        "@call",
+        "args"
+      ],
+      "returnType": "void",
+      "allowedCallers": "rendererOnly",
+      "requiresUserActivation": true
+    },
+    "openOverlay": {
+      "type": "object",
+      "description": "Opens a surface of the app over the page, as a drawer at its side or a modal at its centre; it takes the focus and gives it back as it closes.",
+      "properties": {
+        "@call": {
+          "const": "openOverlay"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "surface": {
+              "type": "string",
+              "minLength": 1
+            },
+            "as": {
+              "enum": [
+                "drawer",
+                "modal"
+              ]
+            },
+            "title": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "description": "A2UI 1.0's data binding, resolved when the person presses",
+                  "properties": {
+                    "@path": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "@path"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "width": {
+              "type": "string",
+              "pattern": "^\\d{1,4}(px|rem|%)$"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "surface",
+            "as"
+          ]
+        }
+      },
+      "required": [
+        "@call",
+        "args"
+      ],
+      "returnType": "void",
+      "allowedCallers": "rendererOnly",
+      "requiresUserActivation": true
+    },
+    "closeOverlay": {
+      "type": "object",
+      "description": "Closes the top overlay.",
+      "properties": {
+        "@call": {
+          "const": "closeOverlay"
+        },
+        "args": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "@call"
+      ],
+      "returnType": "void",
+      "allowedCallers": "rendererOnly",
+      "requiresUserActivation": true
+    },
+    "copy": {
+      "type": "object",
+      "description": "Copies text to the clipboard.",
+      "properties": {
+        "@call": {
+          "const": "copy"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "description": "a literal, a binding or a call, resolved when the person presses"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "value"
+          ]
+        }
+      },
+      "required": [
+        "@call",
+        "args"
+      ],
+      "returnType": "void",
+      "allowedCallers": "rendererOnly",
+      "requiresUserActivation": true
+    },
+    "export": {
+      "type": "object",
+      "description": "Saves a binding's rows as CSV (through the host's export route for a binding the host pages, else from the rows on the page), or the surface's chart as PNG. A cell that starts as a formula is neutralized.",
+      "properties": {
+        "@call": {
+          "const": "export"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "binding": {
+              "type": "string",
+              "minLength": 1,
+              "description": "the binding's JSON pointer, such as /rows"
+            },
+            "format": {
+              "enum": [
+                "csv",
+                "png"
+              ]
+            },
+            "name": {
+              "type": "string",
+              "maxLength": 120
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "binding",
+            "format"
+          ]
+        }
+      },
+      "required": [
+        "@call",
+        "args"
+      ],
+      "returnType": "void",
+      "allowedCallers": "rendererOnly",
+      "requiresUserActivation": true
+    },
+    "sequence": {
+      "type": "object",
+      "description": "Runs steps in order: client functions, and an event for the agent, usually last. A step that fails stops the rest. A step is {\"call\": <name>, \"args\": {...}} or {\"event\": {\"name\", \"context\"}}; its arguments resolve when the person presses.",
+      "properties": {
+        "@call": {
+          "const": "sequence"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "calls": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "call": {
+                        "enum": [
+                          "setValue",
+                          "toggleFilter",
+                          "clearFilters",
+                          "openPage",
+                          "openOverlay",
+                          "closeOverlay",
+                          "copy",
+                          "export"
+                        ]
+                      },
+                      "args": {
+                        "type": "object"
+                      }
+                    },
+                    "required": [
+                      "call"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "event": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "context": {
+                            "type": "object"
+                          }
+                        },
+                        "required": [
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "event"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "calls"
+          ]
+        }
+      },
+      "required": [
+        "@call",
+        "args"
+      ],
+      "returnType": "void",
+      "allowedCallers": "rendererOnly",
+      "requiresUserActivation": true
+    }
+  },
   "$defs": {
     "anyComponent": {
       "oneOf": [
@@ -1632,8 +2076,36 @@
       }
     },
     "anyFunction": {
-      "description": "This catalog declares no functions of its own; a surface calls the basic catalog's functions, so no function call validates against this catalog alone.",
-      "not": {}
+      "description": "A call to one of this catalog's client functions: the renderer runs each on a person's press, inside an action.",
+      "oneOf": [
+        {
+          "$ref": "#/functions/setValue"
+        },
+        {
+          "$ref": "#/functions/toggleFilter"
+        },
+        {
+          "$ref": "#/functions/clearFilters"
+        },
+        {
+          "$ref": "#/functions/openPage"
+        },
+        {
+          "$ref": "#/functions/openOverlay"
+        },
+        {
+          "$ref": "#/functions/closeOverlay"
+        },
+        {
+          "$ref": "#/functions/copy"
+        },
+        {
+          "$ref": "#/functions/export"
+        },
+        {
+          "$ref": "#/functions/sequence"
+        }
+      ]
     },
     "ComponentId": {
       "type": "string",
@@ -1676,6 +2148,17 @@
       "oneOf": [
         {
           "type": "string"
+        },
+        {
+          "$ref": "#/$defs/DataBinding"
+        }
+      ]
+    },
+    "BooleanOrBinding": {
+      "description": "a literal true or false, or a DataBinding into the data model",
+      "oneOf": [
+        {
+          "type": "boolean"
         },
         {
           "$ref": "#/$defs/DataBinding"
@@ -1742,7 +2225,7 @@
           "default": false
         },
         "checked": {
-          "$ref": "#/$defs/TextOrBinding",
+          "$ref": "#/$defs/BooleanOrBinding",
           "description": "true or false, or {\"@path\": ...} into the data model"
         },
         "action": {

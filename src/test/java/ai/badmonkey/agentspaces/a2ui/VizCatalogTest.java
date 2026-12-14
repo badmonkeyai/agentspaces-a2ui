@@ -72,14 +72,14 @@ class VizCatalogTest {
     }
 
     /**
-     * GEO-V-04: both catalogs of this jar are closed A2UI 1.0 documents in the basic catalog's shape: every component
+     * GEO-V-04: the catalogs of this jar (viz, widgets and blocks) are closed A2UI 1.0 documents in the basic catalog's shape: every component
      * schema says {@code additionalProperties: false} and declares the 1.0 envelope's own properties (id, and since 1.0 final the
      * {@code @}-prefixed @catalogId, @accessibility and @metadata, never their bare names), and {@code $defs} carries anyComponent (each component by reference), anyFunction, and
      * the shared types every local {@code $ref} reaches.
      */
     @Test
     void theOpenCatalogsAreClosedOnePointZeroDocumentsWithDefs() {
-        for (JsonNode catalog : List.of(VizCatalog.catalog(), WidgetsCatalog.catalog())) {
+        for (JsonNode catalog : List.of(VizCatalog.catalog(), WidgetsCatalog.catalog(), BlocksCatalog.catalog())) {
             String id = catalog.path("catalogId").asText();
             List<String> refs = new java.util.ArrayList<>();
             catalog.path("$defs").path("anyComponent").path("oneOf").forEach(r -> refs.add(r.path("$ref").asText()));
@@ -97,6 +97,65 @@ class VizCatalogTest {
                 assertThat(c.has("oneOf") || c.has("anyOf")).as("a 1.0 component definition has no top-level oneOf or anyOf").isFalse();
             }
             everyLocalRefResolves(catalog, catalog, id);
+        }
+    }
+
+    /**
+     * The client functions: the catalog declares each one A2UI 1.0's way (a {@code @call} constant, closed
+     * {@code args}, {@code returnType}), each runs only on a person's press in the renderer, {@code anyFunction}
+     * reaches each, and a sequence's steps name client functions only, never another sequence.
+     */
+    @Test
+    void theClientFunctionsAreDeclaredAsOnePointZeroCatalogFunctions() {
+        JsonNode catalog = VizCatalog.catalog();
+        assertThat(VizCatalog.functionNames()).containsExactlyElementsOf(VizCatalog.FUNCTIONS);
+        List<String> refs = new java.util.ArrayList<>();
+        catalog.at("/$defs/anyFunction/oneOf").forEach(r -> refs.add(r.path("$ref").asText()));
+        assertThat(refs).containsExactlyElementsOf(VizCatalog.FUNCTIONS.stream().map(n -> "#/functions/" + n).toList());
+        for (String name : VizCatalog.FUNCTIONS) {
+            JsonNode f = catalog.path("functions").path(name);
+            assertThat(f.at("/properties/@call/const").asText()).as(name).isEqualTo(name);
+            assertThat(f.at("/properties/args/additionalProperties").asBoolean(true)).as(name + "'s args are closed").isFalse();
+            assertThat(f.path("returnType").asText()).as(name).isEqualTo("void");
+            assertThat(f.path("allowedCallers").asText()).as(name).isEqualTo("rendererOnly");
+            assertThat(f.path("requiresUserActivation").asBoolean()).as(name + " runs only on a press").isTrue();
+            assertThat(f.toString()).as(name + " has no $ref, so a host checks a call against the declaration alone").doesNotContain("$ref");
+        }
+        assertThat(catalog.at("/functions/setValue/properties/args/properties/path/pattern").asText()).isEqualTo("^/(_page|form)(/[^/]+)+$");
+        List<String> steps = new java.util.ArrayList<>();
+        catalog.at("/functions/sequence/properties/args/properties/calls/items/oneOf/0/properties/call/enum").forEach(n -> steps.add(n.asText()));
+        assertThat(steps).doesNotContain("sequence").containsExactlyElementsOf(VizCatalog.FUNCTIONS.stream().filter(n -> !"sequence".equals(n)).toList());
+        assertThat(catalog.at("/functions/sequence/properties/args/properties/calls/maxItems").asInt()).isEqualTo(16);
+        assertThatThrownBy(() -> Surfaces.functionCall("setValue", Map.of())).hasMessageContaining("client function");
+    }
+
+    /**
+     * A menu item's checked state is a boolean or a binding (the audit's Menu finding): both the item schema and the
+     * submenu leaf reach BooleanOrBinding, which admits true and false and a 1.0 binding, and no longer a string.
+     */
+    @Test
+    void aMenuItemsCheckedIsABooleanOrABinding() {
+        JsonNode catalog = VizCatalog.catalog();
+        JsonNode def = catalog.at("/$defs/BooleanOrBinding");
+        List<String> kinds = new java.util.ArrayList<>();
+        def.path("oneOf").forEach(o -> kinds.add(o.has("type") ? o.path("type").asText() : o.path("$ref").asText()));
+        assertThat(kinds).containsExactly("boolean", "#/$defs/DataBinding");
+        List<String> refs = new java.util.ArrayList<>();
+        collectCheckedRefs(catalog.path("components").path("Menu"), refs);
+        collectCheckedRefs(catalog.path("$defs"), refs);
+        assertThat(refs).isNotEmpty().allMatch("#/$defs/BooleanOrBinding"::equals);
+        assertThat(Surfaces.menuItem("dark", "Dark mode", "view.dark", Map.of("checked", true))).containsEntry("checked", true);
+    }
+
+    private static void collectCheckedRefs(JsonNode node, List<String> out) {
+        node.fields().forEachRemaining(e -> {
+            if ("checked".equals(e.getKey()) && e.getValue().has("$ref")) {
+                out.add(e.getValue().path("$ref").asText());
+            }
+            collectCheckedRefs(e.getValue(), out);
+        });
+        if (node.isArray()) {
+            node.forEach(n -> collectCheckedRefs(n, out));
         }
     }
 

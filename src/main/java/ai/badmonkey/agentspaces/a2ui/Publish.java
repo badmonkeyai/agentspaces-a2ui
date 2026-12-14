@@ -285,4 +285,143 @@ public record Publish(int schemaVersion, String app, String from, List<String> s
         }
         return icon == null || icon.isBlank() ? Map.of("page", page, "label", label) : Map.of("page", page, "label", label, "icon", icon);
     }
+
+    /**
+     * In {@code options}: the composable shell, {@code { nav: { kind, pages }, urlState?: { keys } }} from {@link #shell}.
+     * A host draws the navigation around each page and each page through its own layout ({@link #PAGE_LAYOUTS}), and
+     * mirrors the named page values in the URL. It rides inside {@code options}, so no entry carries a new field; a host
+     * that does not know it reads {@link #NAVIGATION} and {@link #LAYOUT} as before.
+     */
+    public static final String SHELL = "shell";
+    /** In {@code options}: each page's own layout ({@link #grid} or {@link #masterDetail}), by page id. */
+    public static final String PAGE_LAYOUTS = "pageLayouts";
+    /** The navigation kinds of a {@link #shell}: a rail becomes a bottom bar where the page is narrow. */
+    public static final List<String> SHELL_NAV_KINDS = List.of("tabs", "rail", "topbar", "bottom-bar");
+    /** The gaps of a {@link #grid}, from the look's space unit. */
+    public static final List<String> GRID_GAPS = List.of("sm", "md", "lg");
+    /** The modes of a {@link #masterDetail}. */
+    public static final List<String> MASTER_DETAIL_MODES = List.of("split", "drawer", "auto");
+    /** A URL state key, as a design names it. */
+    private static final java.util.regex.Pattern URL_KEY = java.util.regex.Pattern.compile("[A-Za-z_][A-Za-z0-9_-]{0,63}");
+
+    /**
+     * {@code options.shell}: the navigation of {@code kind} ({@link #SHELL_NAV_KINDS}; null or blank for none) over pages
+     * from {@link #navPage}, and the page values a host mirrors in the URL ({@code urlState.keys}; empty for none).
+     */
+    public static Map<String, Object> shell(String kind, List<Map<String, Object>> pages, List<String> urlStateKeys) {
+        Map<String, Object> m = new java.util.LinkedHashMap<>();
+        if (kind != null && !kind.isBlank()) {
+            if (!SHELL_NAV_KINDS.contains(kind)) {
+                throw new IllegalArgumentException("a shell's navigation is one of " + SHELL_NAV_KINDS + ": " + kind);
+            }
+            if (pages == null || pages.isEmpty()) {
+                throw new IllegalArgumentException("a shell's navigation names its pages");
+            }
+            m.put("nav", Map.of("kind", kind, "pages", List.copyOf(pages)));
+        }
+        List<String> keys = urlStateKeys == null ? List.of() : urlStateKeys;
+        for (String k : keys) {
+            if (k == null || !URL_KEY.matcher(k).matches()) {
+                throw new IllegalArgumentException("a URL state key is a name of letters, digits, _ and -: " + k);
+            }
+        }
+        if (!keys.isEmpty()) {
+            m.put("urlState", Map.of("keys", List.copyOf(keys)));
+        }
+        return Map.copyOf(m);
+    }
+
+    /**
+     * A page's layout as a grid: {@code columns} (1 to 12; 0 for 12) at full width, six where it is narrower than 1024
+     * px and one below 640 px, with a gap of {@code sm}, {@code md} or {@code lg} (blank for md), over areas from
+     * {@link #gridArea}, each surface once.
+     */
+    public static Map<String, Object> grid(int columns, String gap, List<Map<String, Object>> areas) {
+        if (columns < 0 || columns > 12) {
+            throw new IllegalArgumentException("a grid has 1 to 12 columns: " + columns);
+        }
+        if (gap != null && !gap.isBlank() && !GRID_GAPS.contains(gap)) {
+            throw new IllegalArgumentException("a grid's gap is sm, md or lg: " + gap);
+        }
+        if (areas == null || areas.isEmpty()) {
+            throw new IllegalArgumentException("a grid holds at least one area");
+        }
+        java.util.Set<Object> seen = new java.util.HashSet<>();
+        for (Map<String, Object> a : areas) {
+            if (!seen.add(a.get("surface"))) {
+                throw new IllegalArgumentException("a grid names a surface once: " + a.get("surface"));
+            }
+        }
+        Map<String, Object> m = new java.util.LinkedHashMap<>();
+        m.put("kind", "grid");
+        m.put("columns", columns == 0 ? 12 : columns);
+        m.put("gap", gap == null || gap.isBlank() ? "md" : gap);
+        m.put("areas", List.copyOf(areas));
+        return Map.copyOf(m);
+    }
+
+    /** One area of a {@link #grid}: its surface, a label (blank for the surface id), and its spans (0 for the default). */
+    public static Map<String, Object> gridArea(String surface, String label, int colSpan, int rowSpan, int mdSpan, int smSpan) {
+        if (surface == null || surface.isBlank()) {
+            throw new IllegalArgumentException("a grid area names its surface");
+        }
+        Map<String, Object> m = new java.util.LinkedHashMap<>();
+        m.put("surface", surface);
+        if (label != null && !label.isBlank()) {
+            m.put("label", label);
+        }
+        span(m, "colSpan", colSpan, 12);
+        span(m, "rowSpan", rowSpan, 12);
+        span(m, "mdSpan", mdSpan, 6);
+        span(m, "smSpan", smSpan, 1);
+        return Map.copyOf(m);
+    }
+
+    private static void span(Map<String, Object> m, String key, int value, int max) {
+        if (value < 0 || value > max) {
+            throw new IllegalArgumentException("a grid area's " + key + " is 1 to " + max + ": " + value);
+        }
+        if (value > 0) {
+            m.put(key, value);
+        }
+    }
+
+    /**
+     * A page's layout as a master beside its detail: the two surfaces, the mode ({@link #MASTER_DETAIL_MODES}; blank for
+     * auto), the master's width in split mode (a share such as 38% or a length such as 320px; blank for 38%), the page
+     * value that holds the selection (a pointer under /_page/; blank for /_page/selectedId), the words the detail shows
+     * while nothing is selected, and labels for the two regions (blank for the surface ids).
+     */
+    public static Map<String, Object> masterDetail(String master, String detail, String mode, String masterSize, String selectionPath, String emptyDetail,
+                                                   String masterLabel, String detailLabel) {
+        if (master == null || master.isBlank() || detail == null || detail.isBlank() || master.equals(detail)) {
+            throw new IllegalArgumentException("a master-detail names two surfaces: " + master + ", " + detail);
+        }
+        if (mode != null && !mode.isBlank() && !MASTER_DETAIL_MODES.contains(mode)) {
+            throw new IllegalArgumentException("a master-detail's mode is split, drawer or auto: " + mode);
+        }
+        if (masterSize != null && !masterSize.isBlank() && !masterSize.matches("\\d{1,4}(\\.\\d+)?(%|px|rem)")) {
+            throw new IllegalArgumentException("a master-detail's masterSize is a share such as 38% or a length such as 320px: " + masterSize);
+        }
+        if (selectionPath != null && !selectionPath.isBlank() && !selectionPath.matches("/_page(/[^/]+)+")) {
+            throw new IllegalArgumentException("a master-detail's selectionPath is a page value such as /_page/selectedId: " + selectionPath);
+        }
+        Map<String, Object> m = new java.util.LinkedHashMap<>();
+        m.put("kind", "master-detail");
+        m.put("master", master);
+        m.put("detail", detail);
+        m.put("mode", mode == null || mode.isBlank() ? "auto" : mode);
+        putText(m, "masterSize", masterSize);
+        m.put("selectionPath", selectionPath == null || selectionPath.isBlank() ? "/_page/selectedId" : selectionPath);
+        putText(m, "emptyDetail", emptyDetail);
+        putText(m, "masterLabel", masterLabel);
+        putText(m, "detailLabel", detailLabel);
+        return Map.copyOf(m);
+    }
+
+    private static void putText(Map<String, Object> m, String key, String value) {
+        if (value != null && !value.isBlank()) {
+            m.put(key, value);
+        }
+    }
 }

@@ -37,6 +37,10 @@
       }, {
         "$ref" : "#/components/TableBlock"
       } ]
+    },
+    "anyFunction" : {
+      "description" : "This catalog declares no functions of its own; a surface calls the basic catalog's functions, so no function call validates against this catalog alone.",
+      "not" : { }
     }
   },
   "$schema" : "https://a2ui.org/specification/v1_0/catalog_definition.json",

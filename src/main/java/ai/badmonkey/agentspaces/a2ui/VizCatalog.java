@@ -31,6 +31,15 @@ public final class VizCatalog {
     public static final String CATALOG_PATH = "/catalogs/agentspaces-viz/catalog.json";
     public static final String LOOK_AND_FEEL_SCHEMA_PATH = "/catalogs/look-and-feel.schema.json";
     public static final List<String> COMPONENTS = List.of("Chart", "Visualize", "DataTable", "Map", "Graph", "GraphView", "Timeline", "Report", "Notification", "Form", "Stat", "Window", "Conversation", "Notice", "Toolbar", "KeyValue", "Prose", "TitleBar", "Menu", "Split");
+    /** The components this catalog keeps for older surfaces and marks {@code deprecated: true}; generators leave them out ({@link CatalogProfile}). */
+    public static final List<String> DEPRECATED = List.of("Chart", "Map", "Graph", "Conversation");
+    /**
+     * The client functions the catalog declares (A2UI 1.0 catalog functions): the renderer runs each on a person's press,
+     * called through an action's {@code functionCall}, and none reaches the agent. A host checks a call against the
+     * declaration in {@code functions}.
+     */
+    public static final List<String> FUNCTIONS = List.of("setValue", "toggleFilter", "clearFilters", "openPage", "openOverlay", "closeOverlay", "copy", "export", "sequence");
+
     private VizCatalog() {
     }
 
@@ -50,5 +59,12 @@ public final class VizCatalog {
     /** The component names the catalog declares, in the catalog's order. */
     public static List<String> componentNames() {
         return Catalogs.componentNames(catalog());
+    }
+
+    /** The function names the catalog declares, in the catalog's order. */
+    public static List<String> functionNames() {
+        List<String> out = new java.util.ArrayList<>();
+        catalog().path("functions").fieldNames().forEachRemaining(out::add);
+        return List.copyOf(out);
     }
 }
