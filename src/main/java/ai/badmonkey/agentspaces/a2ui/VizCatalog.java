@@ -30,7 +30,8 @@ public final class VizCatalog {
     public static final String ID = "agentspaces-viz";
     public static final String CATALOG_PATH = "/catalogs/agentspaces-viz/catalog.json";
     public static final String LOOK_AND_FEEL_SCHEMA_PATH = "/catalogs/look-and-feel.schema.json";
-    public static final List<String> COMPONENTS = List.of("Chart", "Visualize", "DataTable", "Map", "Graph", "GraphView", "Timeline", "Report", "Notification", "Form", "Stat", "Window", "Conversation", "Notice", "Toolbar", "KeyValue", "Prose", "TitleBar", "Menu", "Split");
+    public static final List<String> COMPONENTS = List.of("Chart", "Visualize", "DataTable", "Map", "Graph", "GraphView", "Timeline", "Report", "Notification", "Form", "Stat", "Window", "Conversation", "Notice", "Toolbar", "KeyValue", "Prose", "TitleBar", "Menu", "Split",
+            "Drawer", "FilterBar", "Badge", "ProgressBar", "Breadcrumb", "EmptyState", "DiffViewer");
     /** The components this catalog keeps for older surfaces and marks {@code deprecated: true}; generators leave them out ({@link CatalogProfile}). */
     public static final List<String> DEPRECATED = List.of("Chart", "Map", "Graph", "Conversation");
     /**

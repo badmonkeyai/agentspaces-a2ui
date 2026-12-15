@@ -159,7 +159,7 @@ class WidgetsCatalogTest {
         // a catalog's descriptions are what an agent author and a model read, so they say what a component does in
         // plain words and never point at a plan, a ticket or a review the reader cannot open
         Pattern internal = Pattern.compile("ISSUE-\\w+|\\b(?:FR|NFR|SR|AC)-\\d+\\b|\\b[A-Z][A-Z0-9]{0,3}(-[A-Z0-9]{1,5}){1,2}-\\d{2}\\b|\\b[A-Z]-\\d{2}\\b|(?i:\\bspiral \\d|\\bphase \\d)|SRAD");
-        for (JsonNode catalog : List.of(WidgetsCatalog.catalog(), VizCatalog.catalog())) {
+        for (JsonNode catalog : List.of(WidgetsCatalog.catalog(), VizCatalog.catalog(), WorkCatalog.catalog())) {
             assertThat(internal.matcher(catalog.toString()).results().map(MatchResult::group))
                     .as(catalog.path("catalogId").asText()).isEmpty();
         }

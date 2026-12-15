@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://badmonkey.ai/agentspaces/a2ui/v1/look-and-feel.schema.json",
   "title": "Look and feel",
-  "description": "The tokens a published application draws with: colours, type, spacing, density, radius, shadow; light and dark modes, each selected for its surface; a texture for the colour-blind and print case. Tokens only: no URL, no markup, no stylesheet.",
+  "description": "The tokens a published application draws with: colours, type, spacing, density, radius, shadow, finish; light and dark modes, each selected for its surface; a texture for the colour-blind and print case. Tokens only: no URL, no markup, no stylesheet.",
   "type": "object",
   "required": ["schemaVersion", "id", "tokens"],
   "properties": {
@@ -43,7 +43,8 @@
         "type": { "type": "object", "properties": { "family": { "type": "string", "pattern": "^[A-Za-z0-9 ,'-]+$" }, "mono": { "type": "string", "pattern": "^[A-Za-z0-9 ,'-]+$", "description": "the fixed-width family for code, ids and figures; a monospace default when absent" }, "scale": { "type": "array", "items": { "type": "number" } } } },
         "space": { "type": "object", "properties": { "unit": { "type": "number" }, "density": { "enum": ["comfortable", "compact"] } } },
         "radius": { "type": "number" },
-        "shadow": { "enum": ["none", "soft", "strong"] }
+        "shadow": { "enum": ["none", "soft", "strong"] },
+        "finish": { "enum": ["flat", "gradient"], "description": "how controls, bars and headers are filled: flat colour, or a subtle top-lit gradient over the same colours (a Metal-style look); flat when absent" }
       }
     }
   }

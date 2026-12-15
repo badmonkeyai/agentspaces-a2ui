@@ -33,11 +33,47 @@
       }
     },
     "agentspaces-viz" : {
+      "Badge" : {
+        "a11yNote" : "The word carries the meaning; the tone's colour only adds to it.",
+        "dataShape" : "text: a word or a binding; tone: neutral, info, success, warning or danger.",
+        "pairsWith" : [ "KeyValue", "DataTable" ],
+        "whenToUse" : "A short status beside a title: open, late, approved."
+      },
+      "Breadcrumb" : {
+        "a11yNote" : "A navigation landmark named Breadcrumb; the current page has aria-current.",
+        "dataShape" : "items: each a label and the page it opens; the last is the current page.",
+        "pairsWith" : [ "TitleBar" ],
+        "whenToUse" : "Where a page sits in the app, as a trail back to the pages above it."
+      },
       "DataTable" : {
         "a11yNote" : "Each column header is a sort button; give every row action a label that names what it does.",
         "dataShape" : "rows: a list of flat objects; columns: each a key, a label and an optional format.",
         "pairsWith" : [ "Toolbar", "KeyValue", "Visualize" ],
         "whenToUse" : "A list of records a person scans, sorts, filters and acts on, row by row."
+      },
+      "DiffViewer" : {
+        "a11yNote" : "Each changed line is marked by a sign and a word, never colour alone.",
+        "dataShape" : "before and after: texts or JSON documents; format text or json; mode unified or split.",
+        "pairsWith" : [ "KeyValue", "Report" ],
+        "whenToUse" : "Two versions side by side or unified: a review, a record's history, a design's change."
+      },
+      "Drawer" : {
+        "a11yNote" : "It takes the focus as it opens, keeps Tab inside and gives the focus back on Escape.",
+        "dataShape" : "open: a page value, true while it is open; child: the component it holds.",
+        "pairsWith" : [ "KeyValue", "DataTable" ],
+        "whenToUse" : "Details beside the page: a record's dossier or an editor that opens over the page and closes again."
+      },
+      "EmptyState" : {
+        "a11yNote" : "Its title is a heading; the action is a button that says what it does.",
+        "dataShape" : "title, a line of text, and an optional action with its label.",
+        "pairsWith" : [ "DataTable", "Visualize" ],
+        "whenToUse" : "What a view with nothing in it says, and the one thing to do next."
+      },
+      "FilterBar" : {
+        "a11yNote" : "Each chip is a toggle button with aria-pressed; Clear names what it clears.",
+        "dataShape" : "fields: each a field and its options, or a rows table that gives them.",
+        "pairsWith" : [ "Visualize", "DataTable", "Stat" ],
+        "whenToUse" : "The filters of a dashboard or a list as chips a person toggles, which every view on the page follows."
       },
       "Form" : {
         "a11yNote" : "Every field has a visible label, and an error names its field.",
@@ -74,6 +110,12 @@
         "dataShape" : "items: a path to alert rows with a severity, a title and a key; groupBy names a column.",
         "pairsWith" : [ "Notice", "DataTable" ],
         "whenToUse" : "Alerts or incidents a person acknowledges or routes."
+      },
+      "ProgressBar" : {
+        "a11yNote" : "It is a progressbar with its label and its value in words.",
+        "dataShape" : "value: a number or a binding; max: the total, 100 by default.",
+        "pairsWith" : [ "Stat", "KeyValue" ],
+        "whenToUse" : "How far something has come toward its total: a quota, an upload, a checklist."
       },
       "Prose" : {
         "a11yNote" : "Use headings in order and link text that names its target.",
@@ -166,6 +208,32 @@
         "dataShape" : "events: a list of request events, oldest first.",
         "pairsWith" : [ "ApprovalCard", "KeyValue" ],
         "whenToUse" : "The steps a request went through, in order."
+      }
+    },
+    "agentspaces-work" : {
+      "Board" : {
+        "a11yNote" : "Each lane is a listbox; every card has a Move to lane menu, so drag is never the only way.",
+        "dataShape" : "rows: a table; laneField and lanes; the card's title, subtitle, badges and assignee fields; moveAction.",
+        "pairsWith" : [ "FilterBar", "KeyValue" ],
+        "whenToUse" : "Work that moves through states: cards in lanes by a field's value."
+      },
+      "Calendar" : {
+        "a11yNote" : "The month is a grid with arrow keys; an event moves by its Move menu as well as by drag.",
+        "dataShape" : "rows: a table; startField, endField, titleField, categoryField; times in UTC, dates without a zone.",
+        "pairsWith" : [ "FilterBar", "KeyValue" ],
+        "whenToUse" : "Dated work: inspections, shifts, due dates, by month, week, day or as an agenda."
+      },
+      "RichEditor" : {
+        "a11yNote" : "The toolbar is a toolbar of labelled buttons; the counts are read politely; the text stays plain CommonMark.",
+        "dataShape" : "value: where the CommonMark text lives; label; an optional maxLength.",
+        "pairsWith" : [ "Stepper", "KeyValue" ],
+        "whenToUse" : "Notes and descriptions with headings, emphasis, lists, checklists, links and quotes."
+      },
+      "Stepper" : {
+        "a11yNote" : "The steps are tabs with a progress meter; a step's errors sit beside its fields.",
+        "dataShape" : "steps: each an id, a title and fields (or a child); values under /form/<id>; submitAction.",
+        "pairsWith" : [ "KeyValue", "DataTable" ],
+        "whenToUse" : "A guided intake of several steps, each a group of fields checked before the next."
       }
     }
   },

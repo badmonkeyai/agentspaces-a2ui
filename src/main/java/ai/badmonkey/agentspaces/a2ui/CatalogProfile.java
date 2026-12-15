@@ -69,6 +69,7 @@ public final class CatalogProfile {
         out.put(VizCatalog.ID, VizCatalog.catalog());
         out.put(WidgetsCatalog.ID, WidgetsCatalog.catalog());
         out.put(BlocksCatalog.ID, BlocksCatalog.catalog());
+        out.put(WorkCatalog.ID, WorkCatalog.catalog());
         return out;
     }
 

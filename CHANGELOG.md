@@ -4,6 +4,14 @@ What changed in the A2UI records, the pen, and the open catalogs, newest first.
 
 ## Unreleased: 0.8.0
 
+- **`DataTable.bulk`** (2026-12-14). Additive. `{key, label?, actions: [{action, label}]}`: a checkbox column picks rows by their record key, and a bar offers each action, dispatched once with `{keys, submission}` (at most 100 keys).
+
+- **The work catalog, client functions, page chrome and Form v2** (2026-12-14). Additive.
+  - **`agentspaces-work`** (`WorkCatalog`, `/catalogs/agentspaces-work/catalog.json`): `Stepper`, `Board`, `Calendar` and `RichEditor`, each closed, its moves declared as A2UI actions, its fields `agentspaces-viz`'s `FieldSpec`; `WorkCatalog.PATTERNS` names each component's WAI-ARIA pattern. Pinned (`golden/work_catalog.json`), and in the canonical profile.
+  - **Client functions** in `agentspaces-viz`'s `functions` (`VizCatalog.FUNCTIONS`): `setValue`, `toggleFilter`, `clearFilters`, `openPage`, `openOverlay`, `closeOverlay`, `copy`, `export` and `sequence`, each `rendererOnly` and run only on a person's press; `$defs.anyFunction` reaches each. `Surfaces.functionCall` refuses their names for an agent's function.
+  - **Page chrome**: `Drawer`, `FilterBar`, `Badge`, `ProgressBar`, `Breadcrumb`, `EmptyState` and `DiffViewer`, with builders in `Surfaces`. `Form` v2 (`schemaRef`, `sections`, field specs of eighteen types, `submitLabel`, `cancelAction`, `values`, `errors`); `Visualize` `donut`, `sparkline`, `stack`, `markAction`, `filterBy`, `export`; `DataTable` `activateAction`, `filterBy`, `export`; `Stat` over `rows`.
+  - **`Publish`**: `SHELL` and `PAGE_LAYOUTS` options with `shell`, `grid`, `gridArea` and `masterDetail` builders, for a host that draws the composable shell.
+
 - **Hardening and the canonical generation profile** (2026-12-14). Additive, except that a menu item's `checked` no longer takes text.
   - **`Surfaces.actions()`** remembers at most `MAX_SEEN_ACTIONS` (10,000) keys, forgets the oldest first, and is safe to call from several threads. The key names the session, so two people's clicks at the same instant are both handed out.
   - **`agentspaces-blocks`** declares `$defs.anyFunction`, as A2UI 1.0's catalog definition asks, and joins the closed-catalog conformance test. `golden/blocks_catalog.json` is regenerated.

@@ -79,7 +79,7 @@ class VizCatalogTest {
      */
     @Test
     void theOpenCatalogsAreClosedOnePointZeroDocumentsWithDefs() {
-        for (JsonNode catalog : List.of(VizCatalog.catalog(), WidgetsCatalog.catalog(), BlocksCatalog.catalog())) {
+        for (JsonNode catalog : List.of(VizCatalog.catalog(), WidgetsCatalog.catalog(), BlocksCatalog.catalog(), WorkCatalog.catalog())) {
             String id = catalog.path("catalogId").asText();
             List<String> refs = new java.util.ArrayList<>();
             catalog.path("$defs").path("anyComponent").path("oneOf").forEach(r -> refs.add(r.path("$ref").asText()));
@@ -202,6 +202,17 @@ class VizCatalogTest {
     }
 
     @Test
+    void aModeMayNameItsFinish() {
+        // A2UI Remix themes (2026-12-15): a mode may ask for a subtle top-lit gradient on controls, bars and headers (a
+        // Metal-style look) or flat colour; optional, so every look before it stays valid and draws as it did
+        JsonNode mode = VizCatalog.lookAndFeelSchema().path("$defs").path("mode");
+        JsonNode finish = mode.path("properties").path("finish");
+        assertThat(finish.path("enum")).extracting(JsonNode::asText).containsExactly("flat", "gradient");
+        assertThat(finish.path("description").asText()).contains("flat when absent");
+        assertThat(mode.path("required")).extracting(JsonNode::asText).containsExactly("color");
+    }
+
+    @Test
     void everyBuilderNamesAComponentOfTheCatalogAndItsRequiredProperties() {
         Map<String, Supplier<Map<String, Object>>> builders = Map.ofEntries(
                 Map.entry("Chart", () -> Surfaces.chart("spend", "bar", "Spend by group", List.of(Map.of("name", "spend", "path", "/spend")), "/groups", "USD")),
@@ -224,7 +235,14 @@ class VizCatalogTest {
                 Map.entry("TitleBar", () -> Surfaces.titleBar("bar", "Workbench", "", "", Map.of(), List.of(), "")),
                 Map.entry("Menu", () -> Surfaces.menu("more", Surfaces.trigger("overflow", "More"), List.of(Surfaces.menuItem("help", "Help", "help")))),
                 Map.entry("Split", () -> Surfaces.split("main", "horizontal", "", 0, List.of(Surfaces.pane("left", "tree", 0.5, 180, false, "Files"),
-                        Surfaces.pane("right", "chat", 0.5, 300, true, "Chat")))));
+                        Surfaces.pane("right", "chat", 0.5, 300, true, "Chat")))),
+                Map.entry("Drawer", () -> Surfaces.drawer("d", "Case", "dossier", "/_page/drawer")),
+                Map.entry("FilterBar", () -> Surfaces.filterBar("f", List.of(Map.of("field", "peril")), "/claims")),
+                Map.entry("Badge", () -> Surfaces.badge("b", "Late", "warning")),
+                Map.entry("ProgressBar", () -> Surfaces.progressBar("p", "Done", "/done", 10)),
+                Map.entry("Breadcrumb", () -> Surfaces.breadcrumb("t", List.of(Map.of("label", "Cases", "page", "cases")))),
+                Map.entry("EmptyState", () -> Surfaces.emptyState("e", "No cases yet", "", null, null)),
+                Map.entry("DiffViewer", () -> Surfaces.diffViewer("x", "a", "b", "text", "split")));
         JsonNode catalog = VizCatalog.catalog();
         for (String name : VizCatalog.COMPONENTS) {
             Map<String, Object> component = builders.get(name).get();
@@ -368,6 +386,7 @@ class VizCatalogTest {
                 Map.of("open", 42, "openDelta", -3, "openStatus", "good"), List.of("Open claims", "42", "claims")));
         surfaces.addAll(frameGoldens());
         surfaces.addAll(appGoldens());
+        surfaces.addAll(workGoldens());
         String json = new com.fasterxml.jackson.databind.ObjectMapper().enable(com.fasterxml.jackson.databind.SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS).writerWithDefaultPrettyPrinter().writeValueAsString(Map.of("surfaces", surfaces)) + "\n";
         Path golden = Path.of("src/test/resources/golden/surfaces.json");
         if (!Files.exists(golden)) {
@@ -376,6 +395,7 @@ class VizCatalogTest {
         }
         assertThat(json).as("the golden surfaces are pinned; delete the file to regenerate").isEqualTo(Files.readString(golden, StandardCharsets.UTF_8));
         assertThat(surfaces).extracting(m -> m.get("name")).contains("Text").containsAll(VizCatalog.COMPONENTS);
+        assertThat(surfaces).extracting(m -> m.get("name")).containsAll(WorkCatalog.COMPONENTS);
         for (String frame : List.of("Visualize", "GraphView", "TitleBar", "Menu", "Split", "Chat", "FileTree", "FilePreview")) {
             // the four states first; a variant after them shows one more way to use the component (Chat's follow-ups, GraphView's lit path)
             assertThat(surfaces.stream().filter(g -> frame.equals(g.get("name"))).map(g -> g.get("state")).toList()).as(frame + " in four states")
@@ -388,6 +408,56 @@ class VizCatalogTest {
                 .map(g -> g.get("name") + "/" + g.get("state")).toList()).as("the pick, row action and confirm goldens")
                 .containsExactly("DataTable/select", "DataTable/actions", "DataTable/empty", "Toolbar/confirm", "Toolbar/confirm-bound");
         assertThat(surfaces.stream().map(g -> g.get("surfaceId")).distinct().count()).as("one surface id per golden").isEqualTo(surfaces.size());
+    }
+
+    /**
+     * The page chrome of agentspaces-viz (Drawer, FilterBar, Badge, ProgressBar, Breadcrumb, EmptyState, DiffViewer), a
+     * form in sections, and the work catalog (Stepper, Board, Calendar, RichEditor): one golden each, for the gallery
+     * and the renderer's conformance test.
+     */
+    static List<Map<String, Object>> workGoldens() {
+        List<Map<String, Object>> out = new java.util.ArrayList<>();
+        Map<String, Object> event = Map.of("event", Map.of("name", "start"));
+        out.add(golden("Drawer", VizCatalog.ID, List.of(Surfaces.column("root", List.of("drawer")),
+                        Map.of("id", "drawer", "component", "Drawer", "title", "Case C-1001", "child", "dossier", "open", "/open"),
+                        Surfaces.keyValue("dossier", "The case", List.of(Map.of("label", "Peril", "value", "Fire")), "")),
+                Map.of("open", true), List.of("Case C-1001", "Peril", "Fire", "Close")));
+        out.add(golden("FilterBar", VizCatalog.ID, List.of(Map.of("id", "filters", "component", "FilterBar", "title", "Filters",
+                        "fields", List.of(Map.of("field", "peril", "label", "Peril", "options", List.of("Fire", "Flood")), Map.of("field", "severity", "label", "Severity")), "rows", "/claims")),
+                Map.of("claims", List.of(Map.of("peril", "Fire", "severity", "High"), Map.of("peril", "Flood", "severity", "Low"))), List.of("Peril", "Fire", "Flood", "Severity", "High", "Low")));
+        out.add(golden("Badge", VizCatalog.ID, List.of(Map.of("id", "late", "component", "Badge", "text", "Late", "tone", "warning")), Map.of(), List.of("Late")));
+        out.add(golden("ProgressBar", VizCatalog.ID, List.of(Map.of("id", "done", "component", "ProgressBar", "label", "Inspections done", "value", "/done", "max", 10)),
+                Map.of("done", 4), List.of("Inspections done", "4 of 10")));
+        out.add(golden("Breadcrumb", VizCatalog.ID, List.of(Map.of("id", "trail", "component", "Breadcrumb", "items", List.of(Map.of("label", "Cases", "page", "cases"), Map.of("label", "C-1001")))),
+                Map.of(), List.of("Cases", "C-1001")));
+        out.add(golden("EmptyState", VizCatalog.ID, List.of(Map.of("id", "none", "component", "EmptyState", "title", "No cases yet", "text", "New inspections appear here.",
+                "actionLabel", "Start an inspection", "action", event)), Map.of(), List.of("No cases yet", "New inspections appear here.", "Start an inspection")));
+        out.add(golden("DiffViewer", VizCatalog.ID, List.of(Map.of("id", "diff", "component", "DiffViewer", "title", "Status", "before", "status: Intake\nowner: ada", "after", "status: Review\nowner: ada")),
+                Map.of(), List.of("Status", "status: Intake", "status: Review", "owner: ada")));
+        out.add(golden("Form", "sections", VizCatalog.ID, List.of(Map.of("id", "intake", "component", "Form", "submitAction", "submit_inspection", "submitLabel", "Submit inspection",
+                "sections", List.of(Map.of("title", "Policy", "columns", 2, "fields", List.of(Map.of("name", "policyNumber", "label", "Policy number", "required", true),
+                                Map.of("name", "inspectionDate", "type", "date", "label", "Inspection date"))),
+                        Map.of("title", "Damage", "fields", List.of(Map.of("name", "perilType", "type", "select", "label", "Peril", "options", List.of("Fire", "Flood")),
+                                Map.of("name", "floodDepth", "type", "number", "label", "Water depth (cm)", "visibleWhen", Map.of("field", "perilType", "eq", "Flood"))))))),
+                Map.of(), List.of("Policy", "Policy number", "Inspection date", "Damage", "Peril", "Submit inspection")));
+        out.add(golden("Stepper", WorkCatalog.ID, List.of(Map.of("id", "intake", "component", "Stepper", "title", "New inspection", "submitAction", "submit_inspection",
+                "steps", List.of(Map.of("id", "policy", "title", "Policy", "fields", List.of(Map.of("name", "policyNumber", "label", "Policy number", "required", true))),
+                        Map.of("id", "damage", "title", "Damage", "fields", List.of(Map.of("name", "perilType", "type", "select", "label", "Peril", "options", List.of("Fire", "Flood"))))))),
+                Map.of(), List.of("New inspection", "Policy", "Damage", "Policy number", "Next")));
+        out.add(golden("Board", WorkCatalog.ID, List.of(Map.of("id", "board", "component", "Board", "title", "Claims", "rows", "/cards", "laneField", "status", "titleField", "title", "subtitleField", "policy",
+                "assigneeField", "assignee", "lanes", List.of(Map.of("value", "Intake", "wip", 3), Map.of("value", "Review"), Map.of("value", "Done")),
+                "moveAction", Map.of("event", Map.of("name", "move_claim", "context", Map.of("id", Map.of("@path", "id"), "toLane", Map.of("@path", "toLane"), "rev", Map.of("@path", "rev")))))),
+                Map.of("cards", List.of(Map.of("_key", "c-1", "_rev", 3, "status", "Intake", "title", "Burst pipe", "policy", "P-100", "assignee", "ada"),
+                        Map.of("_key", "c-2", "_rev", 1, "status", "Review", "title", "Roof hail", "policy", "P-200", "assignee", "lin"))),
+                List.of("Claims", "Intake", "Review", "Done", "Burst pipe", "Roof hail")));
+        out.add(golden("Calendar", WorkCatalog.ID, List.of(Map.of("id", "visits", "component", "Calendar", "title", "Inspections", "rows", "/visits", "startField", "start", "endField", "end",
+                "titleField", "title", "categoryField", "kind", "date", "2026-12-14", "view", "agenda")),
+                Map.of("visits", List.of(Map.of("_key", "v-1", "start", "2026-12-14", "title", "Roof inspection", "kind", "roof"),
+                        Map.of("_key", "v-2", "start", "2026-12-16", "title", "Basement survey", "kind", "water"))),
+                List.of("Inspections", "Roof inspection", "Basement survey")));
+        out.add(golden("RichEditor", WorkCatalog.ID, List.of(Map.of("id", "notes", "component", "RichEditor", "value", "/notes", "label", "Adjuster notes", "maxLength", 2000)),
+                Map.of("notes", "## Findings\n\n- [x] Roof checked\n- [ ] Basement"), List.of("Adjuster notes")));
+        return out;
     }
 
     /**
@@ -475,7 +545,7 @@ class VizCatalogTest {
     @Test
     void aHeatmapTakesItsPropsAndNoOtherMarkDoes() {
         JsonNode p = VizCatalog.catalog().at("/components/Visualize/properties");
-        assertThat(p.at("/mark/enum")).extracting(JsonNode::asText).containsExactly("bar", "column", "line", "area", "scatter", "table", "heatmap");
+        assertThat(p.at("/mark/enum")).extracting(JsonNode::asText).containsExactly("bar", "column", "line", "area", "scatter", "table", "heatmap", "donut", "sparkline");
         for (String k : Surfaces.HEATMAP_OPTIONS) {
             assertThat(p.path(k).path("description").asText()).as(k).isNotBlank();
         }

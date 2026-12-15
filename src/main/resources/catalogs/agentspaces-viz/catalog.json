@@ -122,7 +122,9 @@
             "area",
             "scatter",
             "table",
-            "heatmap"
+            "heatmap",
+            "donut",
+            "sparkline"
           ],
           "default": "column"
         },
@@ -269,6 +271,33 @@
         },
         "@metadata": {
           "$ref": "#/$defs/ComponentMetadata"
+        },
+        "stack": {
+          "type": "boolean",
+          "description": "stack the series of a column or bar chart (grouped side by side otherwise)"
+        },
+        "markAction": {
+          "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/Action",
+          "description": "what a press on a mark does, such as toggleFilter on its category; relative paths resolve against the mark ({x, y, series})"
+        },
+        "filterBy": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 16,
+          "description": "the page filters (/_page/filters/<field>) this view follows: rows whose field a filter does not admit are dimmed (a chart) or left out (a table, a board, a calendar, a figure)"
+        },
+        "export": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "csv",
+              "png"
+            ]
+          },
+          "uniqueItems": true,
+          "description": "the formats the view's export menu offers, through the export client function"
         }
       },
       "required": [
@@ -487,6 +516,75 @@
         },
         "@metadata": {
           "$ref": "#/$defs/ComponentMetadata"
+        },
+        "activateAction": {
+          "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/Action",
+          "description": "what a press on a row (or Enter on it) does, such as setValue of its id; relative paths resolve against the row"
+        },
+        "filterBy": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 16,
+          "description": "the page filters (/_page/filters/<field>) this view follows: rows whose field a filter does not admit are dimmed (a chart) or left out (a table, a board, a calendar, a figure)"
+        },
+        "export": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "csv",
+              "png"
+            ]
+          },
+          "uniqueItems": true,
+          "description": "the formats the view's export menu offers, through the export client function"
+        },
+        "bulk": {
+          "type": "object",
+          "description": "bulk selection: a leading checkbox per row that selects the row's key (its own column, beside select's), a checkbox in the header that selects every row the table shows (after its filter, across its pages), and, while any row is selected, a bar that says how many and offers each action as a button; a press dispatches the action once with {keys, submission}, the selected keys (at most 100) and an id for the press, then clears the selection; selected keys survive sort, filter, paging and scrolling, a key that leaves the rows leaves the selection, and past 100 the table says so in words in its polite live region",
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1,
+              "description": "the column whose value is the row's record key"
+            },
+            "label": {
+              "type": "string",
+              "description": "the words a screen reader hears for the checkbox column; Select when absent"
+            },
+            "actions": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "description": "the bar's buttons, each dispatching its action with {keys, submission}",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "the action the button dispatches"
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "the button's words"
+                  }
+                },
+                "required": [
+                  "action",
+                  "label"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "key",
+            "actions"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -929,7 +1027,7 @@
       "additionalProperties": false
     },
     "Form": {
-      "description": "A form from a schema fragment of the data catalog, submitted as an action.",
+      "description": "A form (v2): fields of eighteen input types in sections and columns, labels, help and rules from a data card's schema (schemaRef) or a catalog fragment, visibleWhen branching, inline validation, field errors beside their fields, file uploads stored as {root, name, mime, size}, submitted as an action.",
       "type": "object",
       "properties": {
         "component": {
@@ -937,16 +1035,26 @@
         },
         "fragment": {
           "type": "string",
-          "description": "a type IRI"
+          "description": "a type IRI of the data catalog, whose fields the data model carries under /fragments/<iri>/fields (the first form)"
         },
         "fields": {
           "type": "array",
           "items": {
-            "type": "string"
-          }
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/FieldSpec"
+              }
+            ]
+          },
+          "maxItems": 100,
+          "description": "the fields: names (read from the fragment or the schema), or full field specs"
         },
         "submitAction": {
-          "type": "string"
+          "type": "string",
+          "description": "the action a valid submit dispatches with {values}"
         },
         "id": {
           "$ref": "#/$defs/ComponentId",
@@ -960,11 +1068,73 @@
         },
         "@metadata": {
           "$ref": "#/$defs/ComponentMetadata"
+        },
+        "schemaRef": {
+          "type": "string",
+          "description": "a data card's schema IRI: labels, help, options and rules come from the JSON Schema at /_schemas/<iri>"
+        },
+        "sections": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "help": {
+                "type": "string"
+              },
+              "columns": {
+                "enum": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              "fields": {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "$ref": "#/$defs/FieldSpec"
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "fields"
+            ],
+            "additionalProperties": false
+          },
+          "description": "the fields in titled sections, each in one to three columns"
+        },
+        "submitLabel": {
+          "type": "string"
+        },
+        "cancelLabel": {
+          "type": "string"
+        },
+        "cancelAction": {
+          "type": "string"
+        },
+        "values": {
+          "type": "string",
+          "pattern": "^/",
+          "description": "where the values live; /form/<id> by default"
+        },
+        "errors": {
+          "type": "string",
+          "pattern": "^/",
+          "description": "where the field errors live ({field: message}), such as a provider's refusal; <values>/_errors by default. An error clears as the person edits its field"
         }
       },
       "required": [
         "component",
-        "fragment",
         "submitAction"
       ],
       "additionalProperties": false
@@ -980,7 +1150,8 @@
           "type": "string"
         },
         "value": {
-          "type": "string"
+          "type": "string",
+          "description": "the figure, or a pointer to it; a figure over rows (rows, op, field) needs none"
         },
         "unit": {
           "type": "string"
@@ -1003,12 +1174,38 @@
         },
         "@metadata": {
           "$ref": "#/$defs/ComponentMetadata"
+        },
+        "rows": {
+          "type": "string",
+          "pattern": "^/",
+          "description": "a table the figure is computed from (instead of value), after the page filters it follows"
+        },
+        "op": {
+          "enum": [
+            "count",
+            "sum",
+            "mean",
+            "min",
+            "max"
+          ],
+          "default": "count"
+        },
+        "field": {
+          "type": "string",
+          "description": "the column op folds (count needs none)"
+        },
+        "filterBy": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 16,
+          "description": "the page filters (/_page/filters/<field>) this view follows: rows whose field a filter does not admit are dimmed (a chart) or left out (a table, a board, a calendar, a figure)"
         }
       },
       "required": [
         "component",
-        "label",
-        "value"
+        "label"
       ],
       "additionalProperties": false
     },
@@ -1607,6 +1804,354 @@
         "panes"
       ],
       "additionalProperties": false
+    },
+    "Drawer": {
+      "description": "A panel that slides over the surface from its side while the value at open is true; it takes the focus, keeps Tab inside, and closes (writing false) on Escape or its close button.",
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "Drawer"
+        },
+        "title": {
+          "$ref": "#/$defs/TextOrBinding"
+        },
+        "child": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "open": {
+          "type": "string",
+          "pattern": "^/",
+          "description": "where the open state lives (true while open): a page value such as /_page/drawer, or the surface's data"
+        },
+        "side": {
+          "enum": [
+            "right",
+            "left"
+          ],
+          "default": "right"
+        },
+        "width": {
+          "type": "string",
+          "pattern": "^\\d{1,4}(px|rem|%)$"
+        },
+        "id": {
+          "$ref": "#/$defs/ComponentId",
+          "description": "the component's id, unique on its surface"
+        },
+        "@catalogId": {
+          "$ref": "#/$defs/CatalogId"
+        },
+        "@accessibility": {
+          "$ref": "#/$defs/AccessibilityAttributes"
+        },
+        "@metadata": {
+          "$ref": "#/$defs/ComponentMetadata"
+        }
+      },
+      "required": [
+        "component",
+        "child",
+        "open"
+      ],
+      "additionalProperties": false
+    },
+    "FilterBar": {
+      "description": "The page's filters as chips: each value of each field toggles its filter (toggleFilter), the active ones pressed, with Clear.",
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "FilterBar"
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string"
+              },
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50
+              }
+            },
+            "required": [
+              "field"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "rows": {
+          "type": "string",
+          "pattern": "^/",
+          "description": "a table whose values give a field's options when it lists none"
+        },
+        "title": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/ComponentId",
+          "description": "the component's id, unique on its surface"
+        },
+        "@catalogId": {
+          "$ref": "#/$defs/CatalogId"
+        },
+        "@accessibility": {
+          "$ref": "#/$defs/AccessibilityAttributes"
+        },
+        "@metadata": {
+          "$ref": "#/$defs/ComponentMetadata"
+        }
+      },
+      "required": [
+        "component",
+        "fields"
+      ],
+      "additionalProperties": false
+    },
+    "Badge": {
+      "description": "A short status word with its tone (never colour alone).",
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "Badge"
+        },
+        "text": {
+          "$ref": "#/$defs/TextOrBinding"
+        },
+        "tone": {
+          "enum": [
+            "neutral",
+            "info",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "default": "neutral"
+        },
+        "id": {
+          "$ref": "#/$defs/ComponentId",
+          "description": "the component's id, unique on its surface"
+        },
+        "@catalogId": {
+          "$ref": "#/$defs/CatalogId"
+        },
+        "@accessibility": {
+          "$ref": "#/$defs/AccessibilityAttributes"
+        },
+        "@metadata": {
+          "$ref": "#/$defs/ComponentMetadata"
+        }
+      },
+      "required": [
+        "component",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "ProgressBar": {
+      "description": "Progress toward a total, as a bar and its words (role progressbar).",
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "ProgressBar"
+        },
+        "label": {
+          "type": "string"
+        },
+        "value": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string",
+              "pattern": "^/"
+            }
+          ]
+        },
+        "max": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 100
+        },
+        "tone": {
+          "enum": [
+            "neutral",
+            "info",
+            "success",
+            "warning",
+            "danger"
+          ]
+        },
+        "id": {
+          "$ref": "#/$defs/ComponentId",
+          "description": "the component's id, unique on its surface"
+        },
+        "@catalogId": {
+          "$ref": "#/$defs/CatalogId"
+        },
+        "@accessibility": {
+          "$ref": "#/$defs/AccessibilityAttributes"
+        },
+        "@metadata": {
+          "$ref": "#/$defs/ComponentMetadata"
+        }
+      },
+      "required": [
+        "component",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "Breadcrumb": {
+      "description": "Where the page is: a trail of pages, each a link that opens its page (openPage), the last the current one.",
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "Breadcrumb"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "page": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "label"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "id": {
+          "$ref": "#/$defs/ComponentId",
+          "description": "the component's id, unique on its surface"
+        },
+        "@catalogId": {
+          "$ref": "#/$defs/CatalogId"
+        },
+        "@accessibility": {
+          "$ref": "#/$defs/AccessibilityAttributes"
+        },
+        "@metadata": {
+          "$ref": "#/$defs/ComponentMetadata"
+        }
+      },
+      "required": [
+        "component",
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "EmptyState": {
+      "description": "What an empty view says and the one thing to do next.",
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "EmptyState"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text": {
+          "$ref": "#/$defs/TextOrBinding"
+        },
+        "actionLabel": {
+          "type": "string"
+        },
+        "action": {
+          "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/Action",
+          "description": "an A2UI 1.0 action: an event for the agent, or a functionCall (a client function such as toggleFilter or sequence); relative @path bindings in it resolve against the item it acts on"
+        },
+        "id": {
+          "$ref": "#/$defs/ComponentId",
+          "description": "the component's id, unique on its surface"
+        },
+        "@catalogId": {
+          "$ref": "#/$defs/CatalogId"
+        },
+        "@accessibility": {
+          "$ref": "#/$defs/AccessibilityAttributes"
+        },
+        "@metadata": {
+          "$ref": "#/$defs/ComponentMetadata"
+        }
+      },
+      "required": [
+        "component",
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "DiffViewer": {
+      "description": "Two texts or two JSON documents compared line by line, unified or side by side, the changes marked by sign and word as well as colour.",
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "DiffViewer"
+        },
+        "before": {
+          "$ref": "#/$defs/TextOrBinding"
+        },
+        "after": {
+          "$ref": "#/$defs/TextOrBinding"
+        },
+        "format": {
+          "enum": [
+            "text",
+            "json"
+          ],
+          "default": "text"
+        },
+        "mode": {
+          "enum": [
+            "unified",
+            "split"
+          ],
+          "default": "unified"
+        },
+        "title": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/ComponentId",
+          "description": "the component's id, unique on its surface"
+        },
+        "@catalogId": {
+          "$ref": "#/$defs/CatalogId"
+        },
+        "@accessibility": {
+          "$ref": "#/$defs/AccessibilityAttributes"
+        },
+        "@metadata": {
+          "$ref": "#/$defs/ComponentMetadata"
+        }
+      },
+      "required": [
+        "component",
+        "before",
+        "after"
+      ],
+      "additionalProperties": false
     }
   },
   "functions": {
@@ -2069,6 +2614,27 @@
         },
         {
           "$ref": "#/components/Split"
+        },
+        {
+          "$ref": "#/components/Drawer"
+        },
+        {
+          "$ref": "#/components/FilterBar"
+        },
+        {
+          "$ref": "#/components/Badge"
+        },
+        {
+          "$ref": "#/components/ProgressBar"
+        },
+        {
+          "$ref": "#/components/Breadcrumb"
+        },
+        {
+          "$ref": "#/components/EmptyState"
+        },
+        {
+          "$ref": "#/components/DiffViewer"
         }
       ],
       "discriminator": {
@@ -2237,6 +2803,118 @@
         "label"
       ],
       "description": "a submenu item: an item with no items of its own"
+    },
+    "FieldSpec": {
+      "type": "object",
+      "description": "one field of a form or a step",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "text",
+            "textarea",
+            "number",
+            "currency",
+            "email",
+            "url",
+            "select",
+            "multiselect",
+            "radio",
+            "checkbox",
+            "switch",
+            "date",
+            "datetime",
+            "time",
+            "slider",
+            "rating",
+            "file",
+            "geopoint"
+          ],
+          "default": "text"
+        },
+        "label": {
+          "type": "string"
+        },
+        "help": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "placeholder": {
+          "type": "string"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "maxItems": 200
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "step": {
+          "type": "number"
+        },
+        "pattern": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "accept": {
+          "type": "string",
+          "description": "a file field's media types, such as image/*"
+        },
+        "visibleWhen": {
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string"
+            },
+            "eq": {},
+            "in": {
+              "type": "array"
+            }
+          },
+          "required": [
+            "field"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
     }
   }
 }

@@ -1339,4 +1339,83 @@ public final class Surfaces {
         }
         return checked(m);
     }
+
+    /** agentspaces-viz/Drawer: a panel over the surface holding {@code child}, open while the value at {@code open} is true. */
+    public static Map<String, Object> drawer(String id, String title, String child, String open) {
+        Map<String, Object> m = viz(id, "Drawer");
+        if (title != null && !title.isBlank()) {
+            m.put("title", title);
+        }
+        m.put("child", child);
+        m.put("open", open);
+        return checked(m);
+    }
+
+    /** agentspaces-viz/FilterBar: the page's filters as chips, one row per field ({@code field}, {@code label?}, {@code options?}). */
+    public static Map<String, Object> filterBar(String id, List<Map<String, Object>> fields, String rows) {
+        Map<String, Object> m = viz(id, "FilterBar");
+        m.put("fields", List.copyOf(fields));
+        if (rows != null && !rows.isBlank()) {
+            m.put("rows", rows);
+        }
+        return checked(m);
+    }
+
+    /** agentspaces-viz/Badge: a short status word and its tone (neutral, info, success, warning, danger; blank for neutral). */
+    public static Map<String, Object> badge(String id, String text, String tone) {
+        Map<String, Object> m = viz(id, "Badge");
+        m.put("text", text);
+        if (tone != null && !tone.isBlank()) {
+            m.put("tone", tone);
+        }
+        return checked(m);
+    }
+
+    /** agentspaces-viz/ProgressBar: a value (a number, or a pointer) toward {@code max} (0 for 100). */
+    public static Map<String, Object> progressBar(String id, String label, Object value, double max) {
+        Map<String, Object> m = viz(id, "ProgressBar");
+        if (label != null && !label.isBlank()) {
+            m.put("label", label);
+        }
+        m.put("value", value);
+        if (max > 0) {
+            m.put("max", max);
+        }
+        return checked(m);
+    }
+
+    /** agentspaces-viz/Breadcrumb: a trail of {@code {label, page?}}, the last the current page. */
+    public static Map<String, Object> breadcrumb(String id, List<Map<String, Object>> items) {
+        Map<String, Object> m = viz(id, "Breadcrumb");
+        m.put("items", List.copyOf(items));
+        return checked(m);
+    }
+
+    /** agentspaces-viz/EmptyState: what an empty view says, and the action to take with its label (null for none). */
+    public static Map<String, Object> emptyState(String id, String title, String text, String actionLabel, Map<String, Object> action) {
+        Map<String, Object> m = viz(id, "EmptyState");
+        m.put("title", title);
+        if (text != null && !text.isBlank()) {
+            m.put("text", text);
+        }
+        if (action != null) {
+            m.put("actionLabel", actionLabel == null || actionLabel.isBlank() ? title : actionLabel);
+            m.put("action", action);
+        }
+        return checked(m);
+    }
+
+    /** agentspaces-viz/DiffViewer: two texts (or bindings) compared, as text or json, unified or split. */
+    public static Map<String, Object> diffViewer(String id, Object before, Object after, String format, String mode) {
+        Map<String, Object> m = viz(id, "DiffViewer");
+        m.put("before", before);
+        m.put("after", after);
+        if (format != null && !format.isBlank()) {
+            m.put("format", format);
+        }
+        if (mode != null && !mode.isBlank()) {
+            m.put("mode", mode);
+        }
+        return checked(m);
+    }
 }

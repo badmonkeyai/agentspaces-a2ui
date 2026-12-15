@@ -1,0 +1,2468 @@
+{
+  "$defs" : {
+    "AccessibilityAttributes" : {
+      "$ref" : "https://a2ui.org/specification/v1_0/common_types.json#/$defs/AccessibilityAttributes",
+      "description" : "A2UI 1.0's accessibility attributes: a label and a description for assistive technologies."
+    },
+    "BooleanOrBinding" : {
+      "description" : "a literal true or false, or a DataBinding into the data model",
+      "oneOf" : [ {
+        "type" : "boolean"
+      }, {
+        "$ref" : "#/$defs/DataBinding"
+      } ]
+    },
+    "CatalogId" : {
+      "description" : "The catalog ID for this component, overriding any surface-level default catalogId (A2UI 1.0's ComponentCommon).",
+      "type" : "string"
+    },
+    "ComponentId" : {
+      "description" : "The id of a component on the same surface (A2UI 1.0's ComponentId): a component's own id, or the id of the child, the menu or the map it names.",
+      "type" : "string"
+    },
+    "ComponentMetadata" : {
+      "additionalProperties" : false,
+      "description" : "Optional component-level metadata for vendor extensions, written as the component's @metadata key (A2UI 1.0's ComponentCommon).",
+      "properties" : {
+        "extensions" : {
+          "$ref" : "https://a2ui.org/specification/v1_0/common_types.json#/$defs/Extensions"
+        }
+      },
+      "type" : "object"
+    },
+    "DataBinding" : {
+      "additionalProperties" : false,
+      "description" : "A2UI 1.0's data binding: a JSON pointer into the data model. v0.9.1's {\"path\": ...} is not one.",
+      "properties" : {
+        "@path" : {
+          "description" : "a JSON pointer into the data model",
+          "type" : "string"
+        }
+      },
+      "required" : [ "@path" ],
+      "type" : "object"
+    },
+    "FieldSpec" : {
+      "additionalProperties" : false,
+      "description" : "one field of a form or a step",
+      "properties" : {
+        "accept" : {
+          "description" : "a file field's media types, such as image/*",
+          "type" : "string"
+        },
+        "currency" : {
+          "pattern" : "^[A-Z]{3}$",
+          "type" : "string"
+        },
+        "help" : {
+          "type" : "string"
+        },
+        "label" : {
+          "type" : "string"
+        },
+        "max" : {
+          "type" : "number"
+        },
+        "min" : {
+          "type" : "number"
+        },
+        "name" : {
+          "minLength" : 1,
+          "type" : "string"
+        },
+        "options" : {
+          "items" : {
+            "oneOf" : [ {
+              "type" : "string"
+            }, {
+              "additionalProperties" : false,
+              "properties" : {
+                "label" : {
+                  "type" : "string"
+                },
+                "value" : {
+                  "type" : "string"
+                }
+              },
+              "required" : [ "value" ],
+              "type" : "object"
+            } ]
+          },
+          "maxItems" : 200,
+          "type" : "array"
+        },
+        "pattern" : {
+          "maxLength" : 200,
+          "type" : "string"
+        },
+        "placeholder" : {
+          "type" : "string"
+        },
+        "required" : {
+          "type" : "boolean"
+        },
+        "step" : {
+          "type" : "number"
+        },
+        "type" : {
+          "default" : "text",
+          "enum" : [ "text", "textarea", "number", "currency", "email", "url", "select", "multiselect", "radio", "checkbox", "switch", "date", "datetime", "time", "slider", "rating", "file", "geopoint" ]
+        },
+        "visibleWhen" : {
+          "additionalProperties" : false,
+          "properties" : {
+            "eq" : { },
+            "field" : {
+              "type" : "string"
+            },
+            "in" : {
+              "type" : "array"
+            }
+          },
+          "required" : [ "field" ],
+          "type" : "object"
+        }
+      },
+      "required" : [ "name" ],
+      "type" : "object"
+    },
+    "HeaderAction" : {
+      "description" : "a button in a header: an id, its words, an icon name, and the action it dispatches",
+      "properties" : {
+        "action" : {
+          "$ref" : "#/$defs/NamedAction"
+        },
+        "icon" : {
+          "type" : "string"
+        },
+        "id" : {
+          "type" : "string"
+        },
+        "label" : {
+          "type" : "string"
+        }
+      },
+      "required" : [ "id", "label", "action" ],
+      "type" : "object"
+    },
+    "MenuLeaf" : {
+      "description" : "a submenu item: an item with no items of its own",
+      "properties" : {
+        "action" : {
+          "$ref" : "#/$defs/NamedAction"
+        },
+        "checked" : {
+          "$ref" : "#/$defs/BooleanOrBinding",
+          "description" : "true or false, or {\"@path\": ...} into the data model"
+        },
+        "disabled" : {
+          "default" : false,
+          "type" : "boolean"
+        },
+        "group" : {
+          "description" : "items of one group sit together, a separator between groups",
+          "type" : "string"
+        },
+        "id" : {
+          "type" : "string"
+        },
+        "label" : {
+          "type" : "string"
+        },
+        "shortcut" : {
+          "description" : "the keys shown beside the item, such as Ctrl+Shift+O; the menu answers them while it is open",
+          "type" : "string"
+        }
+      },
+      "required" : [ "id", "label" ],
+      "type" : "object"
+    },
+    "NamedAction" : {
+      "description" : "the action a button or an item dispatches: its name and a context of literals",
+      "properties" : {
+        "context" : {
+          "type" : "object"
+        },
+        "name" : {
+          "type" : "string"
+        }
+      },
+      "required" : [ "name" ],
+      "type" : "object"
+    },
+    "TextOrBinding" : {
+      "description" : "a literal, or a DataBinding into the data model",
+      "oneOf" : [ {
+        "type" : "string"
+      }, {
+        "$ref" : "#/$defs/DataBinding"
+      } ]
+    },
+    "anyComponent" : {
+      "discriminator" : {
+        "propertyName" : "component"
+      },
+      "oneOf" : [ {
+        "$ref" : "#/components/Chart"
+      }, {
+        "$ref" : "#/components/Visualize"
+      }, {
+        "$ref" : "#/components/DataTable"
+      }, {
+        "$ref" : "#/components/Map"
+      }, {
+        "$ref" : "#/components/Graph"
+      }, {
+        "$ref" : "#/components/GraphView"
+      }, {
+        "$ref" : "#/components/Timeline"
+      }, {
+        "$ref" : "#/components/Report"
+      }, {
+        "$ref" : "#/components/Notification"
+      }, {
+        "$ref" : "#/components/Form"
+      }, {
+        "$ref" : "#/components/Stat"
+      }, {
+        "$ref" : "#/components/Window"
+      }, {
+        "$ref" : "#/components/Conversation"
+      }, {
+        "$ref" : "#/components/Notice"
+      }, {
+        "$ref" : "#/components/Toolbar"
+      }, {
+        "$ref" : "#/components/KeyValue"
+      }, {
+        "$ref" : "#/components/Prose"
+      }, {
+        "$ref" : "#/components/TitleBar"
+      }, {
+        "$ref" : "#/components/Menu"
+      }, {
+        "$ref" : "#/components/Split"
+      }, {
+        "$ref" : "#/components/Drawer"
+      }, {
+        "$ref" : "#/components/FilterBar"
+      }, {
+        "$ref" : "#/components/Badge"
+      }, {
+        "$ref" : "#/components/ProgressBar"
+      }, {
+        "$ref" : "#/components/Breadcrumb"
+      }, {
+        "$ref" : "#/components/EmptyState"
+      }, {
+        "$ref" : "#/components/DiffViewer"
+      } ]
+    },
+    "anyFunction" : {
+      "description" : "A call to one of this catalog's client functions: the renderer runs each on a person's press, inside an action.",
+      "oneOf" : [ {
+        "$ref" : "#/functions/setValue"
+      }, {
+        "$ref" : "#/functions/toggleFilter"
+      }, {
+        "$ref" : "#/functions/clearFilters"
+      }, {
+        "$ref" : "#/functions/openPage"
+      }, {
+        "$ref" : "#/functions/openOverlay"
+      }, {
+        "$ref" : "#/functions/closeOverlay"
+      }, {
+        "$ref" : "#/functions/copy"
+      }, {
+        "$ref" : "#/functions/export"
+      }, {
+        "$ref" : "#/functions/sequence"
+      } ]
+    }
+  },
+  "$schema" : "https://a2ui.org/specification/v1_0/catalog_definition.json",
+  "catalogId" : "agentspaces-viz",
+  "components" : {
+    "Badge" : {
+      "additionalProperties" : false,
+      "description" : "A short status word with its tone (never colour alone).",
+      "properties" : {
+        "@accessibility" : {
+          "$ref" : "#/$defs/AccessibilityAttributes"
+        },
+        "@catalogId" : {
+          "$ref" : "#/$defs/CatalogId"
+        },
+        "@metadata" : {
+          "$ref" : "#/$defs/ComponentMetadata"
+        },
+        "component" : {
+          "const" : "Badge"
+        },
+        "id" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the component's id, unique on its surface"
+        },
+        "text" : {
+          "$ref" : "#/$defs/TextOrBinding"
+        },
+        "tone" : {
+          "default" : "neutral",
+          "enum" : [ "neutral", "info", "success", "warning", "danger" ]
+        }
+      },
+      "required" : [ "component", "text" ],
+      "type" : "object"
+    },
+    "Breadcrumb" : {
+      "additionalProperties" : false,
+      "description" : "Where the page is: a trail of pages, each a link that opens its page (openPage), the last the current one.",
+      "properties" : {
+        "@accessibility" : {
+          "$ref" : "#/$defs/AccessibilityAttributes"
+        },
+        "@catalogId" : {
+          "$ref" : "#/$defs/CatalogId"
+        },
+        "@metadata" : {
+          "$ref" : "#/$defs/ComponentMetadata"
+        },
+        "component" : {
+          "const" : "Breadcrumb"
+        },
+        "id" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the component's id, unique on its surface"
+        },
+        "items" : {
+          "items" : {
+            "additionalProperties" : false,
+            "properties" : {
+              "label" : {
+                "minLength" : 1,
+                "type" : "string"
+              },
+              "page" : {
+                "type" : "string"
+              }
+            },
+            "required" : [ "label" ],
+            "type" : "object"
+          },
+          "maxItems" : 8,
+          "minItems" : 1,
+          "type" : "array"
+        }
+      },
+      "required" : [ "component", "items" ],
+      "type" : "object"
+    },
+    "Chart" : {
+      "additionalProperties" : false,
+      "deprecated" : true,
+      "description" : "One chart of one kind over series bound to the data model; hues in fixed order from the look and feel; a legend for two series or more; a table view beside it.",
+      "properties" : {
+        "@accessibility" : {
+          "$ref" : "#/$defs/AccessibilityAttributes"
+        },
+        "@catalogId" : {
+          "$ref" : "#/$defs/CatalogId"
+        },
+        "@metadata" : {
+          "$ref" : "#/$defs/ComponentMetadata"
+        },
+        "component" : {
+          "const" : "Chart"
+        },
+        "id" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the component's id, unique on its surface"
+        },
+        "kind" : {
+          "enum" : [ "bar", "line", "area", "stat", "sparkline", "heatmap" ]
+        },
+        "legend" : {
+          "default" : "auto",
+          "enum" : [ "auto", "always", "never" ]
+        },
+        "series" : {
+          "items" : {
+            "properties" : {
+              "color" : {
+                "description" : "a token name, never a colour",
+                "type" : "string"
+              },
+              "name" : {
+                "type" : "string"
+              },
+              "path" : {
+                "type" : "string"
+              }
+            },
+            "required" : [ "name", "path" ],
+            "type" : "object"
+          },
+          "maxItems" : 8,
+          "type" : "array"
+        },
+        "table" : {
+          "default" : true,
+          "type" : "boolean"
+        },
+        "title" : {
+          "type" : "string"
+        },
+        "unit" : {
+          "type" : "string"
+        },
+        "x" : {
+          "type" : "string"
+        },
+        "y" : {
+          "type" : "string"
+        }
+      },
+      "required" : [ "component", "kind", "series" ],
+      "type" : "object"
+    },
+    "Conversation" : {
+      "additionalProperties" : false,
+      "deprecated" : true,
+      "description" : "A chat with an agent: the lines of one key from the data model, newest last; a line typed is written as a ChatMessage through the page's write action. An alias of the widgets catalog's Chat through 0.6.x, drawn by it.",
+      "properties" : {
+        "@accessibility" : {
+          "$ref" : "#/$defs/AccessibilityAttributes"
+        },
+        "@catalogId" : {
+          "$ref" : "#/$defs/CatalogId"
+        },
+        "@metadata" : {
+          "$ref" : "#/$defs/ComponentMetadata"
+        },
+        "agent" : {
+          "description" : "the agent that answers, shown as the counterpart",
+          "type" : "string"
+        },
+        "component" : {
+          "const" : "Conversation"
+        },
+        "id" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the component's id, unique on its surface"
+        },
+        "key" : {
+          "description" : "the thread; lines of other keys are not shown",
+          "type" : "string"
+        },
+        "lines" : {
+          "description" : "a path to the ChatMessage rows",
+          "type" : "string"
+        },
+        "placeholder" : {
+          "default" : "Ask the agent",
+          "type" : "string"
+        },
+        "writeAction" : {
+          "default" : "write",
+          "description" : "the action a sent line dispatches with {type: ChatMessage, entry}",
+          "type" : "string"
+        }
+      },
+      "required" : [ "component", "lines", "key" ],
+      "type" : "object"
+    },
+    "DataTable" : {
+      "additionalProperties" : false,
+      "description" : "A virtualised table over rows bound to the data model, with sort (each column's header a button), filter, paging, a row action or several, an empty text, and, with select, a checkbox per row that picks the row's key into a map's pick set, a filter of its rows by a value at a data model path (rowFilter), a row action that picks a row's keys into the pick set, and a state column of A2A task states.",
+      "properties" : {
+        "@accessibility" : {
+          "$ref" : "#/$defs/AccessibilityAttributes"
+        },
+        "@catalogId" : {
+          "$ref" : "#/$defs/CatalogId"
+        },
+        "@metadata" : {
+          "$ref" : "#/$defs/ComponentMetadata"
+        },
+        "activateAction" : {
+          "$ref" : "https://a2ui.org/specification/v1_0/common_types.json#/$defs/Action",
+          "description" : "what a press on a row (or Enter on it) does, such as setValue of its id; relative paths resolve against the row"
+        },
+        "bulk" : {
+          "additionalProperties" : false,
+          "description" : "bulk selection: a leading checkbox per row that selects the row's key (its own column, beside select's), a checkbox in the header that selects every row the table shows (after its filter, across its pages), and, while any row is selected, a bar that says how many and offers each action as a button; a press dispatches the action once with {keys, submission}, the selected keys (at most 100) and an id for the press, then clears the selection; selected keys survive sort, filter, paging and scrolling, a key that leaves the rows leaves the selection, and past 100 the table says so in words in its polite live region",
+          "properties" : {
+            "actions" : {
+              "description" : "the bar's buttons, each dispatching its action with {keys, submission}",
+              "items" : {
+                "additionalProperties" : false,
+                "properties" : {
+                  "action" : {
+                    "description" : "the action the button dispatches",
+                    "minLength" : 1,
+                    "type" : "string"
+                  },
+                  "label" : {
+                    "description" : "the button's words",
+                    "minLength" : 1,
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "action", "label" ],
+                "type" : "object"
+              },
+              "maxItems" : 8,
+              "minItems" : 1,
+              "type" : "array"
+            },
+            "key" : {
+              "description" : "the column whose value is the row's record key",
+              "minLength" : 1,
+              "type" : "string"
+            },
+            "label" : {
+              "description" : "the words a screen reader hears for the checkbox column; Select when absent",
+              "type" : "string"
+            }
+          },
+          "required" : [ "key", "actions" ],
+          "type" : "object"
+        },
+        "columns" : {
+          "items" : {
+            "properties" : {
+              "format" : {
+                "description" : "how a cell reads: number, percent (0.42 as 42.0%), date, datetime (in the viewer's zone), or state (an A2A task state, submitted, working, input-required, completed, failed or canceled, as its word beside its icon in its colour, never colour alone); any other word, or none, reads the value as it is",
+                "type" : "string"
+              },
+              "key" : {
+                "type" : "string"
+              },
+              "title" : {
+                "type" : "string"
+              },
+              "width" : {
+                "type" : "integer"
+              }
+            },
+            "required" : [ "key" ],
+            "type" : "object"
+          },
+          "type" : "array"
+        },
+        "component" : {
+          "const" : "DataTable"
+        },
+        "emptyText" : {
+          "description" : "what the table says while it has no row, in place of \"No row yet.\"",
+          "type" : "string"
+        },
+        "export" : {
+          "description" : "the formats the view's export menu offers, through the export client function",
+          "items" : {
+            "enum" : [ "csv", "png" ]
+          },
+          "type" : "array",
+          "uniqueItems" : true
+        },
+        "filter" : {
+          "default" : true,
+          "type" : "boolean"
+        },
+        "filterBy" : {
+          "description" : "the page filters (/_page/filters/<field>) this view follows: rows whose field a filter does not admit are dimmed (a chart) or left out (a table, a board, a calendar, a figure)",
+          "items" : {
+            "type" : "string"
+          },
+          "maxItems" : 16,
+          "type" : "array"
+        },
+        "id" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the component's id, unique on its surface"
+        },
+        "pageSize" : {
+          "default" : 50,
+          "type" : "integer"
+        },
+        "rowAction" : {
+          "description" : "the action a row's button dispatches with {row}",
+          "type" : "string"
+        },
+        "rowActionLabel" : {
+          "description" : "the words on each row's button; the action's name when absent. The button's accessible name adds the row's first column, so a screen reader tells the rows' buttons apart",
+          "type" : "string"
+        },
+        "rowActions" : {
+          "description" : "several row buttons, each dispatching its action with {row}, beside rowAction (which stays); each button's accessible name adds the row's first column; an action with pick sets the map's pick set in place of a dispatch, or beside it with pick.dispatch",
+          "items" : {
+            "additionalProperties" : false,
+            "properties" : {
+              "action" : {
+                "description" : "the action the button dispatches with {row}",
+                "minLength" : 1,
+                "type" : "string"
+              },
+              "label" : {
+                "description" : "the button's words",
+                "minLength" : 1,
+                "type" : "string"
+              },
+              "open" : {
+                "additionalProperties" : false,
+                "description" : "optional GeoLayout window (and optional tab title) to open and raise when the action runs",
+                "properties" : {
+                  "page" : {
+                    "description" : "the page id of the GeoLayout window to open and raise",
+                    "minLength" : 1,
+                    "type" : "string"
+                  },
+                  "tab" : {
+                    "description" : "optional tab title to activate inside that window",
+                    "minLength" : 1,
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "page" ],
+                "type" : "object"
+              },
+              "pick" : {
+                "additionalProperties" : false,
+                "description" : "in place of a dispatch: sets the map's pick set (agentspaces-geo's state picked, in the browser's memory only) to the first eight keys of the row's column from (a list of keys, or one key), in its order, and says in the table's polite live region which keys it shows and which it left out",
+                "properties" : {
+                  "dispatch" : {
+                    "description" : "also dispatches the action with {row}, for an action that brings the keys' rows (a pattern the page does not hold yet): the first eight keys are picked, the ones no table lists yet too, and each shows as its rows arrive; false (the default) picks only the keys a table lists, in a GeoLayout, and dispatches nothing",
+                    "type" : "boolean"
+                  },
+                  "from" : {
+                    "description" : "the row's column that lists the keys",
+                    "minLength" : 1,
+                    "type" : "string"
+                  },
+                  "map" : {
+                    "description" : "the id of the GeoMap whose pick set it sets; in a GeoLayout, the layout's map; else the table's select.map",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "from" ],
+                "type" : "object"
+              }
+            },
+            "required" : [ "action", "label" ],
+            "type" : "object"
+          },
+          "type" : "array"
+        },
+        "rowFilter" : {
+          "additionalProperties" : false,
+          "description" : "keeps only the rows whose columns equal the value at a data model path, in the browser: an object there is compared column by column on the match columns (a row matches when each equals the object's field of the same name, as text), and a key or a list of keys is compared with the first match column (a row matches when it equals one, as text); a missing, null, blank or empty value keeps every row; the count says how many rows of the table the filter keeps",
+          "properties" : {
+            "match" : {
+              "description" : "the column, or the columns, compared with the value at path",
+              "oneOf" : [ {
+                "minLength" : 1,
+                "type" : "string"
+              }, {
+                "items" : {
+                  "minLength" : 1,
+                  "type" : "string"
+                },
+                "minItems" : 1,
+                "type" : "array",
+                "uniqueItems" : true
+              } ]
+            },
+            "path" : {
+              "description" : "the data model path whose value the rows must match (a heatmap's selected writes one)",
+              "pattern" : "^/",
+              "type" : "string"
+            }
+          },
+          "required" : [ "path", "match" ],
+          "type" : "object"
+        },
+        "rows" : {
+          "type" : "string"
+        },
+        "select" : {
+          "additionalProperties" : false,
+          "description" : "a leading checkbox per row that adds the row's key to a map's pick set (the agentspaces-geo state rule, picked: in the browser's memory only) or takes it out; picks are kept by key, so they survive sort, filter, paging and scrolling; a picked row shows its pick hue; the toolbar offers Clear (n); past max the table says so in words; a key that leaves the rows leaves the set, and a change of the clearOn column's value empties it, each said in the table's polite live region; Shift with a click picks the range from the last pick, up to max",
+          "properties" : {
+            "clearOn" : {
+              "description" : "a column whose value names what the rows are of (a scope): when it changes, the pick set empties",
+              "type" : "string"
+            },
+            "focus" : {
+              "description" : "a column holding a map feature's id: the first column's text becomes a button that flies the map to that feature and opens its card",
+              "type" : "string"
+            },
+            "key" : {
+              "description" : "the column whose value is the row's pick key",
+              "minLength" : 1,
+              "type" : "string"
+            },
+            "label" : {
+              "default" : "Show on the map",
+              "description" : "the checkbox column's heading",
+              "type" : "string"
+            },
+            "map" : {
+              "description" : "the id of the GeoMap whose pick set the table writes; in a GeoLayout, the layout's map",
+              "type" : "string"
+            },
+            "max" : {
+              "default" : 8,
+              "description" : "the most keys picked at once",
+              "maximum" : 8,
+              "minimum" : 1,
+              "type" : "integer"
+            }
+          },
+          "required" : [ "key" ],
+          "type" : "object"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      },
+      "required" : [ "component", "columns", "rows" ],
+      "type" : "object"
+    },
+    "DiffViewer" : {
+      "additionalProperties" : false,
+      "description" : "Two texts or two JSON documents compared line by line, unified or side by side, the changes marked by sign and word as well as colour.",
+      "properties" : {
+        "@accessibility" : {
+          "$ref" : "#/$defs/AccessibilityAttributes"
+        },
+        "@catalogId" : {
+          "$ref" : "#/$defs/CatalogId"
+        },
+        "@metadata" : {
+          "$ref" : "#/$defs/ComponentMetadata"
+        },
+        "after" : {
+          "$ref" : "#/$defs/TextOrBinding"
+        },
+        "before" : {
+          "$ref" : "#/$defs/TextOrBinding"
+        },
+        "component" : {
+          "const" : "DiffViewer"
+        },
+        "format" : {
+          "default" : "text",
+          "enum" : [ "text", "json" ]
+        },
+        "id" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the component's id, unique on its surface"
+        },
+        "mode" : {
+          "default" : "unified",
+          "enum" : [ "unified", "split" ]
+        },
+        "title" : {
+          "type" : "string"
+        }
+      },
+      "required" : [ "component", "before", "after" ],
+      "type" : "object"
+    },
+    "Drawer" : {
+      "additionalProperties" : false,
+      "description" : "A panel that slides over the surface from its side while the value at open is true; it takes the focus, keeps Tab inside, and closes (writing false) on Escape or its close button.",
+      "properties" : {
+        "@accessibility" : {
+          "$ref" : "#/$defs/AccessibilityAttributes"
+        },
+        "@catalogId" : {
+          "$ref" : "#/$defs/CatalogId"
+        },
+        "@metadata" : {
+          "$ref" : "#/$defs/ComponentMetadata"
+        },
+        "child" : {
+          "$ref" : "#/$defs/ComponentId"
+        },
+        "component" : {
+          "const" : "Drawer"
+        },
+        "id" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the component's id, unique on its surface"
+        },
+        "open" : {
+          "description" : "where the open state lives (true while open): a page value such as /_page/drawer, or the surface's data",
+          "pattern" : "^/",
+          "type" : "string"
+        },
+        "side" : {
+          "default" : "right",
+          "enum" : [ "right", "left" ]
+        },
+        "title" : {
+          "$ref" : "#/$defs/TextOrBinding"
+        },
+        "width" : {
+          "pattern" : "^\\d{1,4}(px|rem|%)$",
+          "type" : "string"
+        }
+      },
+      "required" : [ "component", "child", "open" ],
+      "type" : "object"
+    },
+    "EmptyState" : {
+      "additionalProperties" : false,
+      "description" : "What an empty view says and the one thing to do next.",
+      "properties" : {
+        "@accessibility" : {
+          "$ref" : "#/$defs/AccessibilityAttributes"
+        },
+        "@catalogId" : {
+          "$ref" : "#/$defs/CatalogId"
+        },
+        "@metadata" : {
+          "$ref" : "#/$defs/ComponentMetadata"
+        },
+        "action" : {
+          "$ref" : "https://a2ui.org/specification/v1_0/common_types.json#/$defs/Action",
+          "description" : "an A2UI 1.0 action: an event for the agent, or a functionCall (a client function such as toggleFilter or sequence); relative @path bindings in it resolve against the item it acts on"
+        },
+        "actionLabel" : {
+          "type" : "string"
+        },
+        "component" : {
+          "const" : "EmptyState"
+        },
+        "id" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the component's id, unique on its surface"
+        },
+        "text" : {
+          "$ref" : "#/$defs/TextOrBinding"
+        },
+        "title" : {
+          "minLength" : 1,
+          "type" : "string"
+        }
+      },
+      "required" : [ "component", "title" ],
+      "type" : "object"
+    },
+    "FilterBar" : {
+      "additionalProperties" : false,
+      "description" : "The page's filters as chips: each value of each field toggles its filter (toggleFilter), the active ones pressed, with Clear.",
+      "properties" : {
+        "@accessibility" : {
+          "$ref" : "#/$defs/AccessibilityAttributes"
+        },
+        "@catalogId" : {
+          "$ref" : "#/$defs/CatalogId"
+        },
+        "@metadata" : {
+          "$ref" : "#/$defs/ComponentMetadata"
+        },
+        "component" : {
+          "const" : "FilterBar"
+        },
+        "fields" : {
+          "items" : {
+            "additionalProperties" : false,
+            "properties" : {
+              "field" : {
+                "minLength" : 1,
+                "type" : "string"
+              },
+              "label" : {
+                "type" : "string"
+              },
+              "options" : {
+                "items" : {
+                  "type" : "string"
+                },
+                "maxItems" : 50,
+                "type" : "array"
+              }
+            },
+            "required" : [ "field" ],
+            "type" : "object"
+          },
+          "maxItems" : 12,
+          "minItems" : 1,
+          "type" : "array"
+        },
+        "id" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the component's id, unique on its surface"
+        },
+        "rows" : {
+          "description" : "a table whose values give a field's options when it lists none",
+          "pattern" : "^/",
+          "type" : "string"
+        },
+        "title" : {
+          "type" : "string"
+        }
+      },
+      "required" : [ "component", "fields" ],
+      "type" : "object"
+    },
+    "Form" : {
+      "additionalProperties" : false,
+      "description" : "A form (v2): fields of eighteen input types in sections and columns, labels, help and rules from a data card's schema (schemaRef) or a catalog fragment, visibleWhen branching, inline validation, field errors beside their fields, file uploads stored as {root, name, mime, size}, submitted as an action.",
+      "properties" : {
+        "@accessibility" : {
+          "$ref" : "#/$defs/AccessibilityAttributes"
+        },
+        "@catalogId" : {
+          "$ref" : "#/$defs/CatalogId"
+        },
+        "@metadata" : {
+          "$ref" : "#/$defs/ComponentMetadata"
+        },
+        "cancelAction" : {
+          "type" : "string"
+        },
+        "cancelLabel" : {
+          "type" : "string"
+        },
+        "component" : {
+          "const" : "Form"
+        },
+        "errors" : {
+          "description" : "where the field errors live ({field: message}), such as a provider's refusal; <values>/_errors by default. An error clears as the person edits its field",
+          "pattern" : "^/",
+          "type" : "string"
+        },
+        "fields" : {
+          "description" : "the fields: names (read from the fragment or the schema), or full field specs",
+          "items" : {
+            "oneOf" : [ {
+              "type" : "string"
+            }, {
+              "$ref" : "#/$defs/FieldSpec"
+            } ]
+          },
+          "maxItems" : 100,
+          "type" : "array"
+        },
+        "fragment" : {
+          "description" : "a type IRI of the data catalog, whose fields the data model carries under /fragments/<iri>/fields (the first form)",
+          "type" : "string"
+        },
+        "id" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the component's id, unique on its surface"
+        },
+        "schemaRef" : {
+          "description" : "a data card's schema IRI: labels, help, options and rules come from the JSON Schema at /_schemas/<iri>",
+          "type" : "string"
+        },
+        "sections" : {
+          "description" : "the fields in titled sections, each in one to three columns",
+          "items" : {
+            "additionalProperties" : false,
+            "properties" : {
+              "columns" : {
+                "enum" : [ 1, 2, 3 ]
+              },
+              "fields" : {
+                "items" : {
+                  "oneOf" : [ {
+                    "type" : "string"
+                  }, {
+                    "$ref" : "#/$defs/FieldSpec"
+                  } ]
+                },
+                "type" : "array"
+              },
+              "help" : {
+                "type" : "string"
+              },
+              "title" : {
+                "type" : "string"
+              }
+            },
+            "required" : [ "fields" ],
+            "type" : "object"
+          },
+          "maxItems" : 20,
+          "type" : "array"
+        },
+        "submitAction" : {
+          "description" : "the action a valid submit dispatches with {values}",
+          "type" : "string"
+        },
+        "submitLabel" : {
+          "type" : "string"
+        },
+        "values" : {
+          "description" : "where the values live; /form/<id> by default",
+          "pattern" : "^/",
+          "type" : "string"
+        }
+      },
+      "required" : [ "component", "submitAction" ],
+      "type" : "object"
+    },
+    "Graph" : {
+      "additionalProperties" : false,
+      "deprecated" : true,
+      "description" : "Nodes and edges bound to the data model, laid out in columns, by force, or as a tree; a node action. Rows marked lit: true light a path: a lit node draws lit, and when any edge row is lit an edge lights only when it is lit, hovered, or touches the hovered or focused node; a lit node's and a lit edge's accessible text add \", on the path\".",
+      "properties" : {
+        "@accessibility" : {
+          "$ref" : "#/$defs/AccessibilityAttributes"
+        },
+        "@catalogId" : {
+          "$ref" : "#/$defs/CatalogId"
+        },
+        "@metadata" : {
+          "$ref" : "#/$defs/ComponentMetadata"
+        },
+        "columns" : {
+          "items" : {
+            "properties" : {
+              "key" : {
+                "type" : "string"
+              },
+              "label" : {
+                "type" : "string"
+              }
+            },
+            "type" : "object"
+          },
+          "type" : "array"
+        },
+        "component" : {
+          "const" : "Graph"
+        },
+        "edges" : {
+          "description" : "the path of the edge rows: from, to, label, and lit: true for an edge on the path; when any edge row is lit, the other edges light only on hover or focus of a node they touch",
+          "type" : "string"
+        },
+        "id" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the component's id, unique on its surface"
+        },
+        "layout" : {
+          "default" : "columns",
+          "enum" : [ "columns", "force", "tree" ]
+        },
+        "nodeAction" : {
+          "type" : "string"
+        },
+        "nodes" : {
+          "description" : "the path of the node rows: id, title, sub, column or kind, and lit: true for a node on the path",
+          "type" : "string"
+        }
+      },
+      "required" : [ "component", "nodes", "edges" ],
+      "type" : "object"
+    },
+    "GraphView" : {
+      "additionalProperties" : false,
+      "description" : "A graph of nodes and edges: a nodes table (id, label, kind) and an edges table (source, target, rel), or GeoFeatures with their links, laid out by force, as a tree, or in layers. A person pans, zooms, drags a node, and clicks one to select it; a node whose id is a GeoFeature's selects that feature on the map. Nodes are coloured by kind from the look in fixed order, with a legend. Rows marked lit: true light a path: lit nodes draw in the selected style and lit edges with the accent stroke, beside a person's own selection, and a lit node's and a lit edge's accessible text add \", on the path\".",
+      "properties" : {
+        "@accessibility" : {
+          "$ref" : "#/$defs/AccessibilityAttributes"
+        },
+        "@catalogId" : {
+          "$ref" : "#/$defs/CatalogId"
+        },
+        "@metadata" : {
+          "$ref" : "#/$defs/ComponentMetadata"
+        },
+        "component" : {
+          "const" : "GraphView"
+        },
+        "edges" : {
+          "description" : "the edges table: rows with source, target and rel, and lit: true for an edge on the path",
+          "type" : "string"
+        },
+        "features" : {
+          "description" : "GeoFeatures whose links are the edges, instead of the two tables",
+          "type" : "string"
+        },
+        "id" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the component's id, unique on its surface"
+        },
+        "layout" : {
+          "default" : "force",
+          "enum" : [ "force", "tree", "layered" ]
+        },
+        "map" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the id of a GeoMap on this surface a node selects on; in a GeoLayout, the layout's map"
+        },
+        "nodes" : {
+          "description" : "the nodes table in the data model: rows with id, label and kind, and lit: true for a node on the path",
+          "type" : "string"
+        },
+        "selectAction" : {
+          "description" : "dispatched with the node's id and kind when a person selects it",
+          "type" : "string"
+        },
+        "title" : {
+          "type" : "string"
+        }
+      },
+      "required" : [ "component" ],
+      "type" : "object"
+    },
+    "KeyValue" : {
+      "additionalProperties" : false,
+      "description" : "Facts as label and value pairs: the items given (a value or a path each), or every field of the object at a path.",
+      "properties" : {
+        "@accessibility" : {
+          "$ref" : "#/$defs/AccessibilityAttributes"
+        },
+        "@catalogId" : {
+          "$ref" : "#/$defs/CatalogId"
+        },
+        "@metadata" : {
+          "$ref" : "#/$defs/ComponentMetadata"
+        },
+        "component" : {
+          "const" : "KeyValue"
+        },
+        "id" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the component's id, unique on its surface"
+        },
+        "items" : {
+          "items" : {
+            "properties" : {
+              "label" : {
+                "type" : "string"
+              },
+              "value" : {
+                "description" : "a value, or a path to it",
+                "type" : "string"
+              }
+            },
+            "required" : [ "label" ],
+            "type" : "object"
+          },
+          "type" : "array"
+        },
+        "path" : {
+          "description" : "an object whose fields are the pairs",
+          "type" : "string"
+        },
+        "title" : {
+          "type" : "string"
+        }
+      },
+      "required" : [ "component" ],
+      "type" : "object"
+    },
+    "Map" : {
+      "additionalProperties" : false,
+      "deprecated" : true,
+      "description" : "A map of layers over the surface's data: icons that move as a key's position changes, tracks, areas (geofences), heat, GeoJSON, markers; alert boxes near their keys; a legend and a table view; a marker action and an alert action.",
+      "properties" : {
+        "@accessibility" : {
+          "$ref" : "#/$defs/AccessibilityAttributes"
+        },
+        "@catalogId" : {
+          "$ref" : "#/$defs/CatalogId"
+        },
+        "@metadata" : {
+          "$ref" : "#/$defs/ComponentMetadata"
+        },
+        "alertAction" : {
+          "description" : "dispatched with the alert's id and key from an alert box's Acknowledge",
+          "type" : "string"
+        },
+        "center" : {
+          "items" : {
+            "type" : "number"
+          },
+          "maxItems" : 2,
+          "minItems" : 2,
+          "type" : "array"
+        },
+        "component" : {
+          "const" : "Map"
+        },
+        "fit" : {
+          "default" : "auto",
+          "enum" : [ "auto", "none" ]
+        },
+        "follow" : {
+          "description" : "a path to the key the map keeps centred, or empty",
+          "type" : "string"
+        },
+        "highlight" : {
+          "description" : "a path to the keys drawn highlighted (a ring and a larger icon)",
+          "type" : "string"
+        },
+        "id" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the component's id, unique on its surface"
+        },
+        "layers" : {
+          "items" : {
+            "properties" : {
+              "color" : {
+                "description" : "a hue of the look's categorical set by index (0 to 7), or empty for the layer's turn",
+                "type" : "string"
+              },
+              "heading" : {
+                "description" : "the field with a bearing in degrees; without it the bearing is from the previous position",
+                "type" : "string"
+              },
+              "icon" : {
+                "default" : "dot",
+                "enum" : [ "dot", "pin", "truck", "van", "car", "plane", "ship", "person", "arrow" ]
+              },
+              "key" : {
+                "description" : "the field that names a key (a unit); an icons layer keeps one icon per key, a tracks layer one path per key",
+                "type" : "string"
+              },
+              "kind" : {
+                "enum" : [ "icons", "markers", "tracks", "areas", "heat", "geojson", "alerts" ]
+              },
+              "label" : {
+                "description" : "the field drawn beside an icon",
+                "type" : "string"
+              },
+              "path" : {
+                "description" : "the rows of the layer in the data model (lat and lon per row; areas carry a polygon or a geometry; alerts carry a key, a severity, a title)",
+                "type" : "string"
+              },
+              "size" : {
+                "default" : 28,
+                "description" : "the icon's size in pixels",
+                "type" : "number"
+              },
+              "timeField" : {
+                "default" : "at",
+                "type" : "string"
+              },
+              "trail" : {
+                "default" : 50,
+                "description" : "a tracks layer draws the last trail positions per key",
+                "type" : "integer"
+              }
+            },
+            "required" : [ "kind", "path" ],
+            "type" : "object"
+          },
+          "type" : "array"
+        },
+        "legend" : {
+          "default" : true,
+          "type" : "boolean"
+        },
+        "markerAction" : {
+          "description" : "dispatched with the row when an icon or a marker is clicked",
+          "type" : "string"
+        },
+        "table" : {
+          "default" : true,
+          "description" : "a table view of the rows of each layer, the dataviz rule",
+          "type" : "boolean"
+        },
+        "transition" : {
+          "default" : 1000,
+          "description" : "milliseconds an icon takes from its previous to its newest position",
+          "type" : "integer"
+        },
+        "zoom" : {
+          "type" : "number"
+        }
+      },
+      "required" : [ "component", "layers" ],
+      "type" : "object"
+    },
+    "Menu" : {
+      "additionalProperties" : false,
+      "description" : "A menu (the WAI-ARIA Menu Button and Menu patterns) behind a menu button, an overflow, or a context menu on a row or a file: items with groups, disabled and checked items, shortcuts, and one level of submenu; an item dispatches its action.",
+      "properties" : {
+        "@accessibility" : {
+          "$ref" : "#/$defs/AccessibilityAttributes"
+        },
+        "@catalogId" : {
+          "$ref" : "#/$defs/CatalogId"
+        },
+        "@metadata" : {
+          "$ref" : "#/$defs/ComponentMetadata"
+        },
+        "component" : {
+          "const" : "Menu"
+        },
+        "id" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the component's id, unique on its surface"
+        },
+        "items" : {
+          "description" : "the items, or a path to them in the data model",
+          "oneOf" : [ {
+            "items" : {
+              "properties" : {
+                "action" : {
+                  "$ref" : "#/$defs/NamedAction"
+                },
+                "checked" : {
+                  "$ref" : "#/$defs/BooleanOrBinding",
+                  "description" : "true or false, or {\"@path\": ...} into the data model"
+                },
+                "disabled" : {
+                  "default" : false,
+                  "type" : "boolean"
+                },
+                "group" : {
+                  "description" : "items of one group sit together, a separator between groups",
+                  "type" : "string"
+                },
+                "id" : {
+                  "type" : "string"
+                },
+                "items" : {
+                  "description" : "a submenu, one level deep: items with no items of their own",
+                  "items" : {
+                    "$ref" : "#/$defs/MenuLeaf"
+                  },
+                  "type" : "array"
+                },
+                "label" : {
+                  "type" : "string"
+                },
+                "shortcut" : {
+                  "description" : "the keys shown beside the item, such as Ctrl+Shift+O; the menu answers them while it is open",
+                  "type" : "string"
+                }
+              },
+              "required" : [ "id", "label" ],
+              "type" : "object"
+            },
+            "type" : "array"
+          }, {
+            "type" : "string"
+          } ]
+        },
+        "trigger" : {
+          "properties" : {
+            "kind" : {
+              "default" : "button",
+              "enum" : [ "button", "overflow", "context" ]
+            },
+            "label" : {
+              "description" : "the trigger's words, or its accessible name for an overflow",
+              "type" : "string"
+            }
+          },
+          "type" : "object"
+        }
+      },
+      "required" : [ "component", "items" ],
+      "type" : "object"
+    },
+    "Notice" : {
+      "additionalProperties" : false,
+      "description" : "A status box: a severity word with its icon and colour (never colour alone), a title, a text; from literals or paths.",
+      "properties" : {
+        "@accessibility" : {
+          "$ref" : "#/$defs/AccessibilityAttributes"
+        },
+        "@catalogId" : {
+          "$ref" : "#/$defs/CatalogId"
+        },
+        "@metadata" : {
+          "$ref" : "#/$defs/ComponentMetadata"
+        },
+        "component" : {
+          "const" : "Notice"
+        },
+        "dismissAction" : {
+          "type" : "string"
+        },
+        "id" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the component's id, unique on its surface"
+        },
+        "status" : {
+          "default" : "info",
+          "enum" : [ "info", "good", "warning", "serious", "critical" ]
+        },
+        "statusPath" : {
+          "description" : "a path to the status word, which wins over status when it holds one of the five words",
+          "type" : "string"
+        },
+        "text" : {
+          "description" : "the text, or a path to it",
+          "type" : "string"
+        },
+        "title" : {
+          "type" : "string"
+        }
+      },
+      "required" : [ "component", "title" ],
+      "type" : "object"
+    },
+    "Notification" : {
+      "additionalProperties" : false,
+      "description" : "Alerts or incidents bound to the data model, grouped, with acknowledge and route actions.",
+      "properties" : {
+        "@accessibility" : {
+          "$ref" : "#/$defs/AccessibilityAttributes"
+        },
+        "@catalogId" : {
+          "$ref" : "#/$defs/CatalogId"
+        },
+        "@metadata" : {
+          "$ref" : "#/$defs/ComponentMetadata"
+        },
+        "ackAction" : {
+          "type" : "string"
+        },
+        "component" : {
+          "const" : "Notification"
+        },
+        "detail" : {
+          "description" : "the item field shown as a second line under the title, none by default",
+          "type" : "string"
+        },
+        "groupBy" : {
+          "default" : "incident",
+          "enum" : [ "incident", "group", "none" ]
+        },
+        "id" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the component's id, unique on its surface"
+        },
+        "items" : {
+          "type" : "string"
+        },
+        "routeAction" : {
+          "type" : "string"
+        },
+        "routeLabel" : {
+          "default" : "Route",
+          "description" : "the route button's label",
+          "type" : "string"
+        }
+      },
+      "required" : [ "component", "items", "ackAction" ],
+      "type" : "object"
+    },
+    "ProgressBar" : {
+      "additionalProperties" : false,
+      "description" : "Progress toward a total, as a bar and its words (role progressbar).",
+      "properties" : {
+        "@accessibility" : {
+          "$ref" : "#/$defs/AccessibilityAttributes"
+        },
+        "@catalogId" : {
+          "$ref" : "#/$defs/CatalogId"
+        },
+        "@metadata" : {
+          "$ref" : "#/$defs/ComponentMetadata"
+        },
+        "component" : {
+          "const" : "ProgressBar"
+        },
+        "id" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the component's id, unique on its surface"
+        },
+        "label" : {
+          "type" : "string"
+        },
+        "max" : {
+          "default" : 100,
+          "exclusiveMinimum" : 0,
+          "type" : "number"
+        },
+        "tone" : {
+          "enum" : [ "neutral", "info", "success", "warning", "danger" ]
+        },
+        "value" : {
+          "oneOf" : [ {
+            "type" : "number"
+          }, {
+            "pattern" : "^/",
+            "type" : "string"
+          } ]
+        }
+      },
+      "required" : [ "component", "value" ],
+      "type" : "object"
+    },
+    "Prose" : {
+      "additionalProperties" : false,
+      "description" : "Markdown text as safe HTML (no raw HTML, http links only): the text, or a path to it.",
+      "properties" : {
+        "@accessibility" : {
+          "$ref" : "#/$defs/AccessibilityAttributes"
+        },
+        "@catalogId" : {
+          "$ref" : "#/$defs/CatalogId"
+        },
+        "@metadata" : {
+          "$ref" : "#/$defs/ComponentMetadata"
+        },
+        "component" : {
+          "const" : "Prose"
+        },
+        "id" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the component's id, unique on its surface"
+        },
+        "text" : {
+          "type" : "string"
+        }
+      },
+      "required" : [ "component", "text" ],
+      "type" : "object"
+    },
+    "Report" : {
+      "additionalProperties" : false,
+      "description" : "A document of sections (text as Markdown, charts, tables, graphs, maps) exported as Markdown or printed to PDF.",
+      "properties" : {
+        "@accessibility" : {
+          "$ref" : "#/$defs/AccessibilityAttributes"
+        },
+        "@catalogId" : {
+          "$ref" : "#/$defs/CatalogId"
+        },
+        "@metadata" : {
+          "$ref" : "#/$defs/ComponentMetadata"
+        },
+        "component" : {
+          "const" : "Report"
+        },
+        "export" : {
+          "default" : [ "markdown", "pdf" ],
+          "items" : {
+            "enum" : [ "markdown", "pdf" ]
+          },
+          "type" : "array"
+        },
+        "id" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the component's id, unique on its surface"
+        },
+        "sections" : {
+          "items" : {
+            "properties" : {
+              "component" : {
+                "type" : "object"
+              },
+              "heading" : {
+                "type" : "string"
+              },
+              "kind" : {
+                "enum" : [ "text", "chart", "table", "graph", "map" ]
+              },
+              "text" : {
+                "type" : "string"
+              }
+            },
+            "required" : [ "kind" ],
+            "type" : "object"
+          },
+          "type" : "array"
+        },
+        "title" : {
+          "type" : "string"
+        }
+      },
+      "required" : [ "component", "title", "sections" ],
+      "type" : "object"
+    },
+    "Split" : {
+      "additionalProperties" : false,
+      "description" : "Two or three panes side by side or one over another, with a separator a person drags or moves by keyboard (the WAI-ARIA Window Splitter pattern), panes that collapse to a rail, sizes kept per person in the browser, and panes that stack below a width.",
+      "properties" : {
+        "@accessibility" : {
+          "$ref" : "#/$defs/AccessibilityAttributes"
+        },
+        "@catalogId" : {
+          "$ref" : "#/$defs/CatalogId"
+        },
+        "@metadata" : {
+          "$ref" : "#/$defs/ComponentMetadata"
+        },
+        "component" : {
+          "const" : "Split"
+        },
+        "id" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the component's id, unique on its surface"
+        },
+        "orientation" : {
+          "default" : "horizontal",
+          "enum" : [ "horizontal", "vertical" ]
+        },
+        "panes" : {
+          "items" : {
+            "properties" : {
+              "child" : {
+                "$ref" : "#/$defs/ComponentId",
+                "description" : "the id of the pane's one child"
+              },
+              "collapsible" : {
+                "default" : false,
+                "type" : "boolean"
+              },
+              "id" : {
+                "type" : "string"
+              },
+              "label" : {
+                "description" : "the pane's name, on its rail when collapsed and for a screen reader",
+                "type" : "string"
+              },
+              "min" : {
+                "default" : 0,
+                "description" : "pixels the pane keeps before it collapses or stops",
+                "type" : "integer"
+              },
+              "size" : {
+                "description" : "the share of the split, 0 to 1",
+                "type" : "number"
+              }
+            },
+            "required" : [ "id", "size" ],
+            "type" : "object"
+          },
+          "maxItems" : 3,
+          "minItems" : 2,
+          "type" : "array"
+        },
+        "persist" : {
+          "description" : "the key a browser keeps this split's sizes under; empty keeps none",
+          "type" : "string"
+        },
+        "stackBelow" : {
+          "default" : 0,
+          "description" : "below this width in pixels the panes stack; 0 never",
+          "type" : "integer"
+        }
+      },
+      "required" : [ "component", "panes" ],
+      "type" : "object"
+    },
+    "Stat" : {
+      "additionalProperties" : false,
+      "description" : "One figure with a label, a unit, a delta, and a status.",
+      "properties" : {
+        "@accessibility" : {
+          "$ref" : "#/$defs/AccessibilityAttributes"
+        },
+        "@catalogId" : {
+          "$ref" : "#/$defs/CatalogId"
+        },
+        "@metadata" : {
+          "$ref" : "#/$defs/ComponentMetadata"
+        },
+        "component" : {
+          "const" : "Stat"
+        },
+        "delta" : {
+          "type" : "string"
+        },
+        "field" : {
+          "description" : "the column op folds (count needs none)",
+          "type" : "string"
+        },
+        "filterBy" : {
+          "description" : "the page filters (/_page/filters/<field>) this view follows: rows whose field a filter does not admit are dimmed (a chart) or left out (a table, a board, a calendar, a figure)",
+          "items" : {
+            "type" : "string"
+          },
+          "maxItems" : 16,
+          "type" : "array"
+        },
+        "id" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the component's id, unique on its surface"
+        },
+        "label" : {
+          "type" : "string"
+        },
+        "op" : {
+          "default" : "count",
+          "enum" : [ "count", "sum", "mean", "min", "max" ]
+        },
+        "rows" : {
+          "description" : "a table the figure is computed from (instead of value), after the page filters it follows",
+          "pattern" : "^/",
+          "type" : "string"
+        },
+        "status" : {
+          "type" : "string"
+        },
+        "unit" : {
+          "type" : "string"
+        },
+        "value" : {
+          "description" : "the figure, or a pointer to it; a figure over rows (rows, op, field) needs none",
+          "type" : "string"
+        }
+      },
+      "required" : [ "component", "label" ],
+      "type" : "object"
+    },
+    "Timeline" : {
+      "additionalProperties" : false,
+      "description" : "Events on lanes over time.",
+      "properties" : {
+        "@accessibility" : {
+          "$ref" : "#/$defs/AccessibilityAttributes"
+        },
+        "@catalogId" : {
+          "$ref" : "#/$defs/CatalogId"
+        },
+        "@metadata" : {
+          "$ref" : "#/$defs/ComponentMetadata"
+        },
+        "component" : {
+          "const" : "Timeline"
+        },
+        "events" : {
+          "type" : "string"
+        },
+        "from" : {
+          "type" : "string"
+        },
+        "id" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the component's id, unique on its surface"
+        },
+        "lanes" : {
+          "type" : "string"
+        },
+        "to" : {
+          "type" : "string"
+        }
+      },
+      "required" : [ "component", "events" ],
+      "type" : "object"
+    },
+    "TitleBar" : {
+      "additionalProperties" : false,
+      "description" : "The page's one bar: the app's name and icon, a subtitle, a status read from the WorkingOn rows at a path (any row working shows the working label, failed the failed label, input-required the input label, else the idle label), the actions a design declares, and a Menu by id; the page chrome folds its own title into it.",
+      "properties" : {
+        "@accessibility" : {
+          "$ref" : "#/$defs/AccessibilityAttributes"
+        },
+        "@catalogId" : {
+          "$ref" : "#/$defs/CatalogId"
+        },
+        "@metadata" : {
+          "$ref" : "#/$defs/ComponentMetadata"
+        },
+        "actions" : {
+          "items" : {
+            "$ref" : "#/$defs/HeaderAction",
+            "description" : "a button in a header: an id, its words, an icon name, and the action it dispatches"
+          },
+          "maxItems" : 6,
+          "type" : "array"
+        },
+        "component" : {
+          "const" : "TitleBar"
+        },
+        "icon" : {
+          "description" : "an icon name from the renderer's set, such as briefcase",
+          "type" : "string"
+        },
+        "id" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the component's id, unique on its surface"
+        },
+        "menu" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the id of a Menu drawn as the bar's overflow"
+        },
+        "status" : {
+          "properties" : {
+            "from" : {
+              "description" : "a path to WorkingOn rows",
+              "type" : "string"
+            },
+            "labels" : {
+              "properties" : {
+                "failed" : {
+                  "default" : "The agent stopped",
+                  "type" : "string"
+                },
+                "idle" : {
+                  "default" : "Ready",
+                  "type" : "string"
+                },
+                "input" : {
+                  "default" : "Needs your input",
+                  "type" : "string"
+                },
+                "working" : {
+                  "default" : "Working",
+                  "type" : "string"
+                }
+              },
+              "type" : "object"
+            }
+          },
+          "required" : [ "from" ],
+          "type" : "object"
+        },
+        "subtitle" : {
+          "type" : "string"
+        },
+        "title" : {
+          "$ref" : "#/$defs/TextOrBinding",
+          "description" : "a literal, or {\"@path\": ...} into the data model"
+        }
+      },
+      "required" : [ "component", "title" ],
+      "type" : "object"
+    },
+    "Toolbar" : {
+      "additionalProperties" : false,
+      "description" : "A row of actions: each a label and the action it dispatches, with an optional context, and an optional confirm step that asks first in a modal dialog.",
+      "properties" : {
+        "@accessibility" : {
+          "$ref" : "#/$defs/AccessibilityAttributes"
+        },
+        "@catalogId" : {
+          "$ref" : "#/$defs/CatalogId"
+        },
+        "@metadata" : {
+          "$ref" : "#/$defs/ComponentMetadata"
+        },
+        "actions" : {
+          "items" : {
+            "properties" : {
+              "action" : {
+                "type" : "string"
+              },
+              "confirm" : {
+                "additionalProperties" : false,
+                "description" : "asks before the action is dispatched: a modal dialog with the title, the text, the yes button and the no button, the no button focused; Escape and no dispatch nothing, yes dispatches the action",
+                "properties" : {
+                  "no" : {
+                    "default" : "Cancel",
+                    "description" : "the words of the button that dispatches nothing",
+                    "type" : "string"
+                  },
+                  "text" : {
+                    "description" : "the question: literal text, or a data model path (starting with /) to it, as Notice's text takes",
+                    "type" : "string"
+                  },
+                  "title" : {
+                    "description" : "the dialog's title",
+                    "minLength" : 1,
+                    "type" : "string"
+                  },
+                  "yes" : {
+                    "default" : "Yes",
+                    "description" : "the words of the button that dispatches the action",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "title" ],
+                "type" : "object"
+              },
+              "context" : {
+                "type" : "object"
+              },
+              "label" : {
+                "type" : "string"
+              },
+              "primary" : {
+                "type" : "boolean"
+              }
+            },
+            "required" : [ "label", "action" ],
+            "type" : "object"
+          },
+          "type" : "array"
+        },
+        "component" : {
+          "const" : "Toolbar"
+        },
+        "id" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the component's id, unique on its surface"
+        },
+        "menu" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the id of a Menu drawn as the toolbar's overflow"
+        },
+        "title" : {
+          "type" : "string"
+        }
+      },
+      "required" : [ "component", "actions" ],
+      "type" : "object"
+    },
+    "Visualize" : {
+      "additionalProperties" : false,
+      "description" : "A chart of a bound table by a small spec: a mark (bar, column, line, area, scatter, table, or heatmap), the x column, one y column or several, a column whose values split the series, an aggregate per x, and a sort. It follows the dataviz method: one value axis, a legend for two series or more, direct labels for four or fewer, hues from the look in fixed order, a ninth series folded into Other, a hover tooltip on every mark and a crosshair on a line or an area, and a table view. A spec that names a column the table lacks says so. A heatmap draws a grid of x by row, one cell per pair, coloured by its value on the look's sequential ramp (one hue, light to dark) with a legend of the ramp; its categories keep the fixed orders xOrder and rowOrder, so every hour and every day shows even when empty, an empty cell drawn as an outline; facet draws small multiples side by side, at most eight; pick keeps the rows of the picked keys; a click on a cell (or Enter on it, the grid moving by its arrow keys) flies the map to the feature focus names, dispatches cellAction, and writes the cell's row to selected, a second click clearing it, the selected cell ringed; its table view lists the rows by the columns of each facet.",
+      "properties" : {
+        "@accessibility" : {
+          "$ref" : "#/$defs/AccessibilityAttributes"
+        },
+        "@catalogId" : {
+          "$ref" : "#/$defs/CatalogId"
+        },
+        "@metadata" : {
+          "$ref" : "#/$defs/ComponentMetadata"
+        },
+        "aggregate" : {
+          "default" : "none",
+          "enum" : [ "sum", "mean", "count", "none" ]
+        },
+        "cellAction" : {
+          "description" : "a heatmap's action, dispatched by a click on a cell or Enter on it with {row: the cell's first row, x, y: the cell's row category, value, facet}",
+          "minLength" : 1,
+          "type" : "string"
+        },
+        "cellLabel" : {
+          "description" : "a heatmap's column whose value is appended to each cell's hover tooltip and accessible label",
+          "minLength" : 1,
+          "type" : "string"
+        },
+        "cellOpen" : {
+          "additionalProperties" : false,
+          "description" : "optional GeoLayout window and/or tab title to open and raise when a heatmap cell is clicked",
+          "properties" : {
+            "page" : {
+              "description" : "the page id of the GeoLayout window to open and raise (defaults to the current window)",
+              "minLength" : 1,
+              "type" : "string"
+            },
+            "tab" : {
+              "description" : "optional tab title to activate inside that window",
+              "minLength" : 1,
+              "type" : "string"
+            }
+          },
+          "type" : "object"
+        },
+        "color" : {
+          "description" : "a column whose values split the rows into series",
+          "type" : "string"
+        },
+        "component" : {
+          "const" : "Visualize"
+        },
+        "export" : {
+          "description" : "the formats the view's export menu offers, through the export client function",
+          "items" : {
+            "enum" : [ "csv", "png" ]
+          },
+          "type" : "array",
+          "uniqueItems" : true
+        },
+        "facet" : {
+          "description" : "a heatmap's small multiples: a column whose values each draw a grid of their own, side by side, in the rows' order (the pick set's with pick), at most eight; the rest are named as left out",
+          "type" : "string"
+        },
+        "filterBy" : {
+          "description" : "the page filters (/_page/filters/<field>) this view follows: rows whose field a filter does not admit are dimmed (a chart) or left out (a table, a board, a calendar, a figure)",
+          "items" : {
+            "type" : "string"
+          },
+          "maxItems" : 16,
+          "type" : "array"
+        },
+        "focus" : {
+          "description" : "a heatmap's column holding a map feature's id: a click on a cell flies the map to the feature its first row names, selects it and opens its card",
+          "type" : "string"
+        },
+        "id" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the component's id, unique on its surface"
+        },
+        "map" : {
+          "description" : "the id of the GeoMap on this surface whose pick set pick reads and whose view focus moves; in a GeoLayout, the layout's map",
+          "type" : "string"
+        },
+        "mark" : {
+          "default" : "column",
+          "enum" : [ "bar", "column", "line", "area", "scatter", "table", "heatmap", "donut", "sparkline" ]
+        },
+        "markAction" : {
+          "$ref" : "https://a2ui.org/specification/v1_0/common_types.json#/$defs/Action",
+          "description" : "what a press on a mark does, such as toggleFilter on its category; relative paths resolve against the mark ({x, y, series})"
+        },
+        "pick" : {
+          "additionalProperties" : false,
+          "description" : "a heatmap reads the map's pick set (agentspaces-geo's state picked): while a key is picked, only the rows whose column by holds a picked key are drawn, a facet of a picked key titled beside its pick hue; with nothing picked, every row",
+          "properties" : {
+            "by" : {
+              "description" : "the column whose value is the row's pick key",
+              "minLength" : 1,
+              "type" : "string"
+            }
+          },
+          "required" : [ "by" ],
+          "type" : "object"
+        },
+        "row" : {
+          "description" : "a heatmap's rows: the column whose values run down its side, as x runs across; each cell's value is y (its first column) aggregated as aggregate says, a count of the rows when there is no y",
+          "type" : "string"
+        },
+        "rowOrder" : {
+          "description" : "a heatmap's row categories in their order, by the same rule as xOrder",
+          "items" : {
+            "type" : "string"
+          },
+          "maxItems" : 400,
+          "minItems" : 1,
+          "type" : "array",
+          "uniqueItems" : true
+        },
+        "rows" : {
+          "description" : "the table in the data model: a list of rows",
+          "type" : "string"
+        },
+        "selected" : {
+          "description" : "a heatmap's data model path: a click on a cell writes the cell's first row there (for a GeoMap layer's or a DataTable's filter to read), a second click on the same cell writes null; the cell whose x, row and facet the value holds wears a ring",
+          "pattern" : "^/",
+          "type" : "string"
+        },
+        "sort" : {
+          "description" : "x, y or a column; a leading - sorts descending",
+          "type" : "string"
+        },
+        "stack" : {
+          "description" : "stack the series of a column or bar chart (grouped side by side otherwise)",
+          "type" : "boolean"
+        },
+        "table" : {
+          "default" : "toggle",
+          "enum" : [ "toggle", "below" ]
+        },
+        "title" : {
+          "type" : "string"
+        },
+        "unit" : {
+          "type" : "string"
+        },
+        "x" : {
+          "description" : "the column along the categories (or the x axis of a scatter)",
+          "type" : "string"
+        },
+        "xOrder" : {
+          "description" : "a heatmap's x categories in their order: every one is drawn, one with no row as an outline, and a row whose x is not listed is left out (the caption says how many)",
+          "items" : {
+            "type" : "string"
+          },
+          "maxItems" : 400,
+          "minItems" : 1,
+          "type" : "array",
+          "uniqueItems" : true
+        },
+        "y" : {
+          "description" : "the column of values, or a list of columns, one series each",
+          "oneOf" : [ {
+            "type" : "string"
+          }, {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          } ]
+        }
+      },
+      "required" : [ "component", "rows", "x" ],
+      "type" : "object"
+    },
+    "Window" : {
+      "additionalProperties" : false,
+      "description" : "A panel with a header: dragged by the header, minimized to its bar and restored from it; one child component.",
+      "properties" : {
+        "@accessibility" : {
+          "$ref" : "#/$defs/AccessibilityAttributes"
+        },
+        "@catalogId" : {
+          "$ref" : "#/$defs/CatalogId"
+        },
+        "@metadata" : {
+          "$ref" : "#/$defs/ComponentMetadata"
+        },
+        "actions" : {
+          "description" : "buttons in the window's header, in the shape of TitleBar.actions",
+          "items" : {
+            "$ref" : "#/$defs/HeaderAction",
+            "description" : "a button in a header: an id, its words, an icon name, and the action it dispatches"
+          },
+          "maxItems" : 4,
+          "type" : "array"
+        },
+        "appearsWith" : {
+          "description" : "a path into the data model; the window stays hidden until the path holds a row, then appears (data and visualizations arrive as the agents produce them)",
+          "type" : "string"
+        },
+        "child" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the id of the one child"
+        },
+        "component" : {
+          "const" : "Window"
+        },
+        "id" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the component's id, unique on its surface"
+        },
+        "minimized" : {
+          "default" : false,
+          "type" : "boolean"
+        },
+        "placement" : {
+          "default" : "flow",
+          "enum" : [ "flow", "top-left", "top-right", "bottom-left", "bottom-right" ]
+        },
+        "title" : {
+          "type" : "string"
+        },
+        "width" : {
+          "default" : 0,
+          "description" : "pixels; 0 for the content's width",
+          "type" : "integer"
+        }
+      },
+      "required" : [ "component", "title", "child" ],
+      "type" : "object"
+    }
+  },
+  "description" : "The components people look at in a published application: charts by the dataviz method, tables, maps, graphs, timelines, reports, notifications, forms, and stat tiles, and the frame around them (a title bar, menus, panel splits). An agent names series and paths; the renderer draws with the host's look and feel; nothing executes.",
+  "functions" : {
+    "clearFilters" : {
+      "allowedCallers" : "rendererOnly",
+      "description" : "Clears the page's filters on the fields named, or every filter.",
+      "properties" : {
+        "@call" : {
+          "const" : "clearFilters"
+        },
+        "args" : {
+          "additionalProperties" : false,
+          "properties" : {
+            "fields" : {
+              "items" : {
+                "type" : "string"
+              },
+              "maxItems" : 64,
+              "type" : "array"
+            }
+          },
+          "type" : "object"
+        }
+      },
+      "required" : [ "@call" ],
+      "requiresUserActivation" : true,
+      "returnType" : "void",
+      "type" : "object"
+    },
+    "closeOverlay" : {
+      "allowedCallers" : "rendererOnly",
+      "description" : "Closes the top overlay.",
+      "properties" : {
+        "@call" : {
+          "const" : "closeOverlay"
+        },
+        "args" : {
+          "additionalProperties" : false,
+          "properties" : { },
+          "type" : "object"
+        }
+      },
+      "required" : [ "@call" ],
+      "requiresUserActivation" : true,
+      "returnType" : "void",
+      "type" : "object"
+    },
+    "copy" : {
+      "allowedCallers" : "rendererOnly",
+      "description" : "Copies text to the clipboard.",
+      "properties" : {
+        "@call" : {
+          "const" : "copy"
+        },
+        "args" : {
+          "additionalProperties" : false,
+          "properties" : {
+            "value" : {
+              "description" : "a literal, a binding or a call, resolved when the person presses"
+            }
+          },
+          "required" : [ "value" ],
+          "type" : "object"
+        }
+      },
+      "required" : [ "@call", "args" ],
+      "requiresUserActivation" : true,
+      "returnType" : "void",
+      "type" : "object"
+    },
+    "export" : {
+      "allowedCallers" : "rendererOnly",
+      "description" : "Saves a binding's rows as CSV (through the host's export route for a binding the host pages, else from the rows on the page), or the surface's chart as PNG. A cell that starts as a formula is neutralized.",
+      "properties" : {
+        "@call" : {
+          "const" : "export"
+        },
+        "args" : {
+          "additionalProperties" : false,
+          "properties" : {
+            "binding" : {
+              "description" : "the binding's JSON pointer, such as /rows",
+              "minLength" : 1,
+              "type" : "string"
+            },
+            "format" : {
+              "enum" : [ "csv", "png" ]
+            },
+            "name" : {
+              "maxLength" : 120,
+              "type" : "string"
+            }
+          },
+          "required" : [ "binding", "format" ],
+          "type" : "object"
+        }
+      },
+      "required" : [ "@call", "args" ],
+      "requiresUserActivation" : true,
+      "returnType" : "void",
+      "type" : "object"
+    },
+    "openOverlay" : {
+      "allowedCallers" : "rendererOnly",
+      "description" : "Opens a surface of the app over the page, as a drawer at its side or a modal at its centre; it takes the focus and gives it back as it closes.",
+      "properties" : {
+        "@call" : {
+          "const" : "openOverlay"
+        },
+        "args" : {
+          "additionalProperties" : false,
+          "properties" : {
+            "as" : {
+              "enum" : [ "drawer", "modal" ]
+            },
+            "surface" : {
+              "minLength" : 1,
+              "type" : "string"
+            },
+            "title" : {
+              "oneOf" : [ {
+                "type" : "string"
+              }, {
+                "additionalProperties" : false,
+                "description" : "A2UI 1.0's data binding, resolved when the person presses",
+                "properties" : {
+                  "@path" : {
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "@path" ],
+                "type" : "object"
+              } ]
+            },
+            "width" : {
+              "pattern" : "^\\d{1,4}(px|rem|%)$",
+              "type" : "string"
+            }
+          },
+          "required" : [ "surface", "as" ],
+          "type" : "object"
+        }
+      },
+      "required" : [ "@call", "args" ],
+      "requiresUserActivation" : true,
+      "returnType" : "void",
+      "type" : "object"
+    },
+    "openPage" : {
+      "allowedCallers" : "rendererOnly",
+      "description" : "Moves to a page of the app's shell and sets page values first (each params key becomes /_page/<key>).",
+      "properties" : {
+        "@call" : {
+          "const" : "openPage"
+        },
+        "args" : {
+          "additionalProperties" : false,
+          "properties" : {
+            "page" : {
+              "oneOf" : [ {
+                "type" : "string"
+              }, {
+                "additionalProperties" : false,
+                "description" : "A2UI 1.0's data binding, resolved when the person presses",
+                "properties" : {
+                  "@path" : {
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "@path" ],
+                "type" : "object"
+              } ]
+            },
+            "params" : {
+              "additionalProperties" : {
+                "description" : "a literal, a binding or a call, resolved when the person presses"
+              },
+              "maxProperties" : 32,
+              "type" : "object"
+            }
+          },
+          "required" : [ "page" ],
+          "type" : "object"
+        }
+      },
+      "required" : [ "@call", "args" ],
+      "requiresUserActivation" : true,
+      "returnType" : "void",
+      "type" : "object"
+    },
+    "sequence" : {
+      "allowedCallers" : "rendererOnly",
+      "description" : "Runs steps in order: client functions, and an event for the agent, usually last. A step that fails stops the rest. A step is {\"call\": <name>, \"args\": {...}} or {\"event\": {\"name\", \"context\"}}; its arguments resolve when the person presses.",
+      "properties" : {
+        "@call" : {
+          "const" : "sequence"
+        },
+        "args" : {
+          "additionalProperties" : false,
+          "properties" : {
+            "calls" : {
+              "items" : {
+                "oneOf" : [ {
+                  "additionalProperties" : false,
+                  "properties" : {
+                    "args" : {
+                      "type" : "object"
+                    },
+                    "call" : {
+                      "enum" : [ "setValue", "toggleFilter", "clearFilters", "openPage", "openOverlay", "closeOverlay", "copy", "export" ]
+                    }
+                  },
+                  "required" : [ "call" ],
+                  "type" : "object"
+                }, {
+                  "additionalProperties" : false,
+                  "properties" : {
+                    "event" : {
+                      "additionalProperties" : false,
+                      "properties" : {
+                        "context" : {
+                          "type" : "object"
+                        },
+                        "name" : {
+                          "minLength" : 1,
+                          "type" : "string"
+                        }
+                      },
+                      "required" : [ "name" ],
+                      "type" : "object"
+                    }
+                  },
+                  "required" : [ "event" ],
+                  "type" : "object"
+                } ]
+              },
+              "maxItems" : 16,
+              "minItems" : 1,
+              "type" : "array"
+            }
+          },
+          "required" : [ "calls" ],
+          "type" : "object"
+        }
+      },
+      "required" : [ "@call", "args" ],
+      "requiresUserActivation" : true,
+      "returnType" : "void",
+      "type" : "object"
+    },
+    "setValue" : {
+      "allowedCallers" : "rendererOnly",
+      "description" : "Writes a value into the page's state (/_page/...) or the surface's form (/form/...), as a row's click selects it or a button opens a drawer. It never writes the data an agent wrote, and it runs only on a person's press.",
+      "properties" : {
+        "@call" : {
+          "const" : "setValue"
+        },
+        "args" : {
+          "additionalProperties" : false,
+          "properties" : {
+            "path" : {
+              "description" : "a JSON pointer under /_page/ (the page's state) or /form/ (the surface's form)",
+              "pattern" : "^/(_page|form)(/[^/]+)+$",
+              "type" : "string"
+            },
+            "value" : {
+              "description" : "a literal, a binding or a call, resolved when the person presses"
+            }
+          },
+          "required" : [ "path" ],
+          "type" : "object"
+        }
+      },
+      "required" : [ "@call", "args" ],
+      "requiresUserActivation" : true,
+      "returnType" : "void",
+      "type" : "object"
+    },
+    "toggleFilter" : {
+      "allowedCallers" : "rendererOnly",
+      "description" : "Adds a value to the page's filter on a field (/_page/filters/<field>), or removes it when it is there: a chart's mark, a table's row or a board's lane filters the page's other views (cross-filtering).",
+      "properties" : {
+        "@call" : {
+          "const" : "toggleFilter"
+        },
+        "args" : {
+          "additionalProperties" : false,
+          "properties" : {
+            "field" : {
+              "description" : "the field the filter is on",
+              "oneOf" : [ {
+                "pattern" : "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$",
+                "type" : "string"
+              }, {
+                "additionalProperties" : false,
+                "description" : "A2UI 1.0's data binding, resolved when the person presses",
+                "properties" : {
+                  "@path" : {
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "@path" ],
+                "type" : "object"
+              } ]
+            },
+            "value" : {
+              "description" : "a literal, a binding or a call, resolved when the person presses"
+            }
+          },
+          "required" : [ "field", "value" ],
+          "type" : "object"
+        }
+      },
+      "required" : [ "@call", "args" ],
+      "requiresUserActivation" : true,
+      "returnType" : "void",
+      "type" : "object"
+    }
+  },
+  "instructions" : "charts: the dataviz method: categorical hues in fixed order and never cycled; one hue for magnitude; two hues and a neutral midpoint for polarity; the status palette reserved; a legend for two series or more and direct labels for four or fewer; a hover layer; a table view beside every chart. noCode: a component carries data paths, names, and tokens; no script, no URL loads, no markup.",
+  "metadata" : {
+    "extensions" : {
+      "agentspaces" : {
+        "rules" : {
+          "charts" : "the dataviz method: categorical hues in fixed order and never cycled; one hue for magnitude; two hues and a neutral midpoint for polarity; the status palette reserved; a legend for two series or more and direct labels for four or fewer; a hover layer; a table view beside every chart",
+          "noCode" : "a component carries data paths, names, and tokens; no script, no URL loads, no markup"
+        },
+        "version" : "1"
+      }
+    }
+  },
+  "protocolVersion" : "1.0",
+  "title" : "AgentSpaces visualisation catalog"
+}

@@ -1,0 +1,559 @@
+{
+  "$schema": "https://a2ui.org/specification/v1_0/catalog_definition.json",
+  "protocolVersion": "1.0",
+  "catalogId": "agentspaces-work",
+  "title": "AgentSpaces work catalog",
+  "description": "The components people work with in a business application: a stepper for guided intake, a board of cards in lanes, a calendar, and a rich text editor. A page mixes them with agentspaces-viz through each component's @catalogId. Nothing executes: an editor stores sanitized CommonMark, never HTML, and every move is a declared action.",
+  "instructions": "Use Stepper for an intake of several steps, Board for work that moves through states, Calendar for dated work, RichEditor for notes. Every move has a keyboard and menu way as well as drag. Dates are stored in UTC and shown in the viewer's zone; a date field carries no time zone.",
+  "metadata": {
+    "extensions": {
+      "agentspaces": {
+        "rules": {
+          "keyboard": "every action has a keyboard and menu way; drag is never the only way",
+          "noCode": "no script, no HTML: an editor's text is CommonMark, sanitized"
+        }
+      }
+    }
+  },
+  "components": {
+    "Stepper": {
+      "description": "Steps of fields with a validation gate per step, visibleWhen branching, Back, Next and Submit, a progress meter, and an optional draft kept in the browser and cleared on submit (the tabs pattern).",
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "Stepper"
+        },
+        "title": {
+          "type": "string"
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "help": {
+                "type": "string"
+              },
+              "fields": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/FieldSpec"
+                },
+                "maxItems": 40
+              },
+              "child": {
+                "$ref": "#/$defs/ComponentId"
+              },
+              "visibleWhen": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string"
+                  },
+                  "eq": {},
+                  "in": {
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "field"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "title"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "values": {
+          "type": "string",
+          "pattern": "^/",
+          "description": "where the values live; /form/<id> by default"
+        },
+        "submitAction": {
+          "type": "string",
+          "minLength": 1
+        },
+        "submitLabel": {
+          "type": "string"
+        },
+        "draft": {
+          "type": "boolean",
+          "description": "keep a draft in the browser until submit"
+        },
+        "id": {
+          "$ref": "#/$defs/ComponentId",
+          "description": "the component's id, unique on its surface"
+        },
+        "@catalogId": {
+          "$ref": "#/$defs/CatalogId"
+        },
+        "@accessibility": {
+          "$ref": "#/$defs/AccessibilityAttributes"
+        },
+        "@metadata": {
+          "$ref": "#/$defs/ComponentMetadata"
+        }
+      },
+      "required": [
+        "component",
+        "steps",
+        "submitAction"
+      ],
+      "additionalProperties": false
+    },
+    "Board": {
+      "description": "Cards in lanes by a field's value, with work-in-progress limits, card metadata, a keyboard and menu move (Move to lane) and pointer drag; a move runs moveAction with {id, fromLane, toLane, position, rev} (the listbox pattern).",
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "Board"
+        },
+        "rows": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "laneField": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lanes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "wip": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "idField": {
+          "type": "string",
+          "default": "_key"
+        },
+        "titleField": {
+          "type": "string"
+        },
+        "subtitleField": {
+          "type": "string"
+        },
+        "badgeFields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 4
+        },
+        "assigneeField": {
+          "type": "string"
+        },
+        "revField": {
+          "type": "string",
+          "default": "_rev"
+        },
+        "moveAction": {
+          "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/Action",
+          "description": "an A2UI 1.0 action: an event for the agent, or a functionCall (a client function such as toggleFilter or sequence); relative @path bindings in it resolve against the item it acts on"
+        },
+        "cardAction": {
+          "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/Action",
+          "description": "an A2UI 1.0 action: an event for the agent, or a functionCall (a client function such as toggleFilter or sequence); relative @path bindings in it resolve against the item it acts on"
+        },
+        "filterBy": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 16,
+          "description": "the page filters (/_page/filters/<field>) this view follows: rows whose field a filter does not admit are dimmed (a chart) or left out (a table, a board, a calendar, a figure)"
+        },
+        "title": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/ComponentId",
+          "description": "the component's id, unique on its surface"
+        },
+        "@catalogId": {
+          "$ref": "#/$defs/CatalogId"
+        },
+        "@accessibility": {
+          "$ref": "#/$defs/AccessibilityAttributes"
+        },
+        "@metadata": {
+          "$ref": "#/$defs/ComponentMetadata"
+        }
+      },
+      "required": [
+        "component",
+        "rows",
+        "laneField",
+        "lanes"
+      ],
+      "additionalProperties": false
+    },
+    "Calendar": {
+      "description": "Dated rows in month, week, day and agenda views, coloured by category from the look, with keyboard date navigation, slot and event selection, and rescheduling by drag or menu. Times are stored in UTC and shown in the viewer's zone; a date field carries no zone (the grid pattern).",
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "Calendar"
+        },
+        "rows": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "startField": {
+          "type": "string",
+          "minLength": 1
+        },
+        "endField": {
+          "type": "string"
+        },
+        "titleField": {
+          "type": "string",
+          "minLength": 1
+        },
+        "categoryField": {
+          "type": "string"
+        },
+        "idField": {
+          "type": "string",
+          "default": "_key"
+        },
+        "revField": {
+          "type": "string",
+          "default": "_rev"
+        },
+        "view": {
+          "enum": [
+            "month",
+            "week",
+            "day",
+            "agenda"
+          ],
+          "default": "month"
+        },
+        "date": {
+          "type": "string",
+          "description": "the day it opens on (YYYY-MM-DD); today by default"
+        },
+        "eventAction": {
+          "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/Action",
+          "description": "an A2UI 1.0 action: an event for the agent, or a functionCall (a client function such as toggleFilter or sequence); relative @path bindings in it resolve against the item it acts on"
+        },
+        "slotAction": {
+          "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/Action",
+          "description": "an A2UI 1.0 action: an event for the agent, or a functionCall (a client function such as toggleFilter or sequence); relative @path bindings in it resolve against the item it acts on"
+        },
+        "moveAction": {
+          "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/Action",
+          "description": "an A2UI 1.0 action: an event for the agent, or a functionCall (a client function such as toggleFilter or sequence); relative @path bindings in it resolve against the item it acts on"
+        },
+        "filterBy": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 16,
+          "description": "the page filters (/_page/filters/<field>) this view follows: rows whose field a filter does not admit are dimmed (a chart) or left out (a table, a board, a calendar, a figure)"
+        },
+        "title": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/ComponentId",
+          "description": "the component's id, unique on its surface"
+        },
+        "@catalogId": {
+          "$ref": "#/$defs/CatalogId"
+        },
+        "@accessibility": {
+          "$ref": "#/$defs/AccessibilityAttributes"
+        },
+        "@metadata": {
+          "$ref": "#/$defs/ComponentMetadata"
+        }
+      },
+      "required": [
+        "component",
+        "rows",
+        "startField",
+        "titleField"
+      ],
+      "additionalProperties": false
+    },
+    "RichEditor": {
+      "description": "Notes in CommonMark with a toolbar (headings, emphasis, code, lists, checklists, links, quotes), a preview and counts. It stores sanitized CommonMark text, never HTML.",
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "RichEditor"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^/",
+          "description": "where the text lives"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "placeholder": {
+          "type": "string"
+        },
+        "maxLength": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 40
+        },
+        "id": {
+          "$ref": "#/$defs/ComponentId",
+          "description": "the component's id, unique on its surface"
+        },
+        "@catalogId": {
+          "$ref": "#/$defs/CatalogId"
+        },
+        "@accessibility": {
+          "$ref": "#/$defs/AccessibilityAttributes"
+        },
+        "@metadata": {
+          "$ref": "#/$defs/ComponentMetadata"
+        }
+      },
+      "required": [
+        "component",
+        "value",
+        "label"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "ComponentId": {
+      "type": "string",
+      "description": "The id of a component on the same surface (A2UI 1.0's ComponentId): a component's own id, or the id of the child, the menu or the map it names."
+    },
+    "CatalogId": {
+      "type": "string",
+      "description": "The catalog ID for this component, overriding any surface-level default catalogId (A2UI 1.0's ComponentCommon)."
+    },
+    "AccessibilityAttributes": {
+      "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/AccessibilityAttributes",
+      "description": "A2UI 1.0's accessibility attributes: a label and a description for assistive technologies."
+    },
+    "ComponentMetadata": {
+      "type": "object",
+      "description": "Optional component-level metadata for vendor extensions, written as the component's @metadata key (A2UI 1.0's ComponentCommon).",
+      "properties": {
+        "extensions": {
+          "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/Extensions"
+        }
+      },
+      "additionalProperties": false
+    },
+    "DataBinding": {
+      "type": "object",
+      "description": "A2UI 1.0's data binding: a JSON pointer into the data model. v0.9.1's {\"path\": ...} is not one.",
+      "properties": {
+        "@path": {
+          "type": "string",
+          "description": "a JSON pointer into the data model"
+        }
+      },
+      "required": [
+        "@path"
+      ],
+      "additionalProperties": false
+    },
+    "TextOrBinding": {
+      "description": "a literal, or a DataBinding into the data model",
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/DataBinding"
+        }
+      ]
+    },
+    "BooleanOrBinding": {
+      "description": "a literal true or false, or a DataBinding into the data model",
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "$ref": "#/$defs/DataBinding"
+        }
+      ]
+    },
+    "FieldSpec": {
+      "type": "object",
+      "description": "one field of a form or a step",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "text",
+            "textarea",
+            "number",
+            "currency",
+            "email",
+            "url",
+            "select",
+            "multiselect",
+            "radio",
+            "checkbox",
+            "switch",
+            "date",
+            "datetime",
+            "time",
+            "slider",
+            "rating",
+            "file",
+            "geopoint"
+          ],
+          "default": "text"
+        },
+        "label": {
+          "type": "string"
+        },
+        "help": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "placeholder": {
+          "type": "string"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "maxItems": 200
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "step": {
+          "type": "number"
+        },
+        "pattern": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "accept": {
+          "type": "string",
+          "description": "a file field's media types, such as image/*"
+        },
+        "visibleWhen": {
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string"
+            },
+            "eq": {},
+            "in": {
+              "type": "array"
+            }
+          },
+          "required": [
+            "field"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "anyComponent": {
+      "oneOf": [
+        {
+          "$ref": "#/components/Stepper"
+        },
+        {
+          "$ref": "#/components/Board"
+        },
+        {
+          "$ref": "#/components/Calendar"
+        },
+        {
+          "$ref": "#/components/RichEditor"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "component"
+      }
+    },
+    "anyFunction": {
+      "description": "This catalog declares no functions of its own: its components call agentspaces-viz's client functions (toggleFilter, setValue, sequence) through their actions.",
+      "not": {}
+    }
+  }
+}
