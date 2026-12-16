@@ -352,6 +352,16 @@
           "type": "integer",
           "default": 50
         },
+        "pageInfo": {
+          "type": "string",
+          "pattern": "^/",
+          "description": "server paging: the data model path of the binding's page, {after, more, total, afterPath} (a feed writes it at <rows>Page); the table's Next asks for the page after the one shown while more is true, and Back for the one before it"
+        },
+        "afterPath": {
+          "type": "string",
+          "pattern": "^/_page/",
+          "description": "server paging: the page path the table writes the next page's cursor to (the binding's paginate.afterPath); pageInfo's afterPath when absent; cleared for the first page"
+        },
         "rowAction": {
           "type": "string",
           "description": "the action a row's button dispatches with {row}"

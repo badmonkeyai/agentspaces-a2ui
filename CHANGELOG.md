@@ -4,6 +4,8 @@ What changed in the A2UI records, the pen, and the open catalogs, newest first.
 
 ## Unreleased: 0.8.0
 
+- **The look's `finish` token** (2026-12-15). Additive. `look-and-feel.schema.json`: a mode may name `finish`, `flat` (the default when absent) or `gradient` (a subtle top-lit gradient on controls, bars and headers). A look without it stays valid as it was.
+
 - **`DataTable.bulk`** (2026-12-14). Additive. `{key, label?, actions: [{action, label}]}`: a checkbox column picks rows by their record key, and a bar offers each action, dispatched once with `{keys, submission}` (at most 100 keys).
 
 - **The work catalog, client functions, page chrome and Form v2** (2026-12-14). Additive.

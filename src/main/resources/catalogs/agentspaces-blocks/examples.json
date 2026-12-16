@@ -1,0 +1,207 @@
+{
+  "description": "The examples of this catalog's components that have no golden surface in src/test/resources/golden/surfaces.json, in the same shape (the envelopes that create, lay out and feed one surface, and the text a person must find). The open renderer's tools/generate.mjs adds them to the goldens it draws in its gallery and checks in its conformance test; the console's Widget catalog draws them as each component's example (srad/a2ui-remix.md §10.27).",
+  "examples": [
+    {
+      "catalogId": "agentspaces-blocks",
+      "envelopes": [
+        {
+          "createSurface": {
+            "catalogId": "agentspaces-blocks",
+            "surfaceId": "example-codeblock"
+          },
+          "version": "1.0"
+        },
+        {
+          "updateComponents": {
+            "components": [
+              {
+                "children": [
+                  "code"
+                ],
+                "component": "Column",
+                "id": "root"
+              },
+              {
+                "id": "code",
+                "component": "CodeBlock",
+                "lang": "python",
+                "source": "def payout(claim):\n    return claim.amount - claim.deductible\n"
+              }
+            ],
+            "surfaceId": "example-codeblock"
+          },
+          "version": "1.0"
+        }
+      ],
+      "expectText": [
+        "def payout(claim)",
+        "deductible"
+      ],
+      "name": "CodeBlock",
+      "state": "full",
+      "surfaceId": "example-codeblock"
+    },
+    {
+      "catalogId": "agentspaces-blocks",
+      "envelopes": [
+        {
+          "createSurface": {
+            "catalogId": "agentspaces-blocks",
+            "surfaceId": "example-diagram"
+          },
+          "version": "1.0"
+        },
+        {
+          "updateComponents": {
+            "components": [
+              {
+                "children": [
+                  "diagram"
+                ],
+                "component": "Column",
+                "id": "root"
+              },
+              {
+                "id": "diagram",
+                "component": "Diagram",
+                "source": "flowchart LR\n  Submitted --> Inspected --> Approved\n"
+              }
+            ],
+            "surfaceId": "example-diagram"
+          },
+          "version": "1.0"
+        }
+      ],
+      "expectText": [
+        "Submitted",
+        "Inspected",
+        "Approved"
+      ],
+      "name": "Diagram",
+      "state": "full",
+      "surfaceId": "example-diagram"
+    },
+    {
+      "catalogId": "agentspaces-blocks",
+      "envelopes": [
+        {
+          "createSurface": {
+            "catalogId": "agentspaces-blocks",
+            "surfaceId": "example-dependencygraph"
+          },
+          "version": "1.0"
+        },
+        {
+          "updateComponents": {
+            "components": [
+              {
+                "children": [
+                  "deps"
+                ],
+                "component": "Column",
+                "id": "root"
+              },
+              {
+                "id": "deps",
+                "component": "DependencyGraph",
+                "format": "deps",
+                "source": "intake -> inspection\ninspection -> payout: approved\nintake -> fraud check\n"
+              }
+            ],
+            "surfaceId": "example-dependencygraph"
+          },
+          "version": "1.0"
+        }
+      ],
+      "expectText": [
+        "intake",
+        "inspection",
+        "payout"
+      ],
+      "name": "DependencyGraph",
+      "state": "full",
+      "surfaceId": "example-dependencygraph"
+    },
+    {
+      "catalogId": "agentspaces-blocks",
+      "envelopes": [
+        {
+          "createSurface": {
+            "catalogId": "agentspaces-blocks",
+            "surfaceId": "example-chartblock"
+          },
+          "version": "1.0"
+        },
+        {
+          "updateComponents": {
+            "components": [
+              {
+                "children": [
+                  "chart"
+                ],
+                "component": "Column",
+                "id": "root"
+              },
+              {
+                "id": "chart",
+                "component": "ChartBlock",
+                "source": "{\"mark\":\"bar\",\"x\":\"region\",\"y\":\"claims\",\"title\":\"Claims by region\",\"rows\":[{\"region\":\"North\",\"claims\":42},{\"region\":\"South\",\"claims\":31},{\"region\":\"West\",\"claims\":18}]}"
+              }
+            ],
+            "surfaceId": "example-chartblock"
+          },
+          "version": "1.0"
+        }
+      ],
+      "expectText": [
+        "Claims by region",
+        "North",
+        "South"
+      ],
+      "name": "ChartBlock",
+      "state": "full",
+      "surfaceId": "example-chartblock"
+    },
+    {
+      "catalogId": "agentspaces-blocks",
+      "envelopes": [
+        {
+          "createSurface": {
+            "catalogId": "agentspaces-blocks",
+            "surfaceId": "example-tableblock"
+          },
+          "version": "1.0"
+        },
+        {
+          "updateComponents": {
+            "components": [
+              {
+                "children": [
+                  "table"
+                ],
+                "component": "Column",
+                "id": "root"
+              },
+              {
+                "id": "table",
+                "component": "TableBlock",
+                "format": "csv",
+                "source": "claim,region,amount\nC-1001,North,4200\nC-1002,South,310\n"
+              }
+            ],
+            "surfaceId": "example-tableblock"
+          },
+          "version": "1.0"
+        }
+      ],
+      "expectText": [
+        "claim",
+        "C-1001",
+        "C-1002"
+      ],
+      "name": "TableBlock",
+      "state": "full",
+      "surfaceId": "example-tableblock"
+    }
+  ]
+}

@@ -303,6 +303,11 @@
           "$ref" : "https://a2ui.org/specification/v1_0/common_types.json#/$defs/Action",
           "description" : "an A2UI 1.0 action: an event for the agent, or a functionCall (a client function such as toggleFilter or sequence); relative @path bindings in it resolve against the item it acts on"
         },
+        "rangePath" : {
+          "description" : "a page path where the calendar writes the range it shows, {start, end}: the first and the last visible day's start and end in the viewer's zone, as RFC 3339 instants in UTC; a binding reads the visible range by where.<startField> against <rangePath>/start and <rangePath>/end",
+          "pattern" : "^/_page/",
+          "type" : "string"
+        },
         "revField" : {
           "default" : "_rev",
           "type" : "string"
@@ -403,6 +408,10 @@
         "id" : {
           "$ref" : "#/$defs/ComponentId",
           "description" : "the component's id, unique on its surface"
+        },
+        "schemaRef" : {
+          "description" : "a data card's schema IRI: each step's fields take their labels, help, options, rules and kind (a markdown field draws as the rich editor) from the JSON Schema at /_schemas/<iri>, as a Form's do",
+          "type" : "string"
         },
         "steps" : {
           "items" : {

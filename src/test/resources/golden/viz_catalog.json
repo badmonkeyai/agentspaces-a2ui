@@ -489,6 +489,11 @@
           "$ref" : "https://a2ui.org/specification/v1_0/common_types.json#/$defs/Action",
           "description" : "what a press on a row (or Enter on it) does, such as setValue of its id; relative paths resolve against the row"
         },
+        "afterPath" : {
+          "description" : "server paging: the page path the table writes the next page's cursor to (the binding's paginate.afterPath); pageInfo's afterPath when absent; cleared for the first page",
+          "pattern" : "^/_page/",
+          "type" : "string"
+        },
         "bulk" : {
           "additionalProperties" : false,
           "description" : "bulk selection: a leading checkbox per row that selects the row's key (its own column, beside select's), a checkbox in the header that selects every row the table shows (after its filter, across its pages), and, while any row is selected, a bar that says how many and offers each action as a button; a press dispatches the action once with {keys, submission}, the selected keys (at most 100) and an id for the press, then clears the selection; selected keys survive sort, filter, paging and scrolling, a key that leaves the rows leaves the selection, and past 100 the table says so in words in its polite live region",
@@ -581,6 +586,11 @@
         "id" : {
           "$ref" : "#/$defs/ComponentId",
           "description" : "the component's id, unique on its surface"
+        },
+        "pageInfo" : {
+          "description" : "server paging: the data model path of the binding's page, {after, more, total, afterPath} (a feed writes it at <rows>Page); the table's Next asks for the page after the one shown while more is true, and Back for the one before it",
+          "pattern" : "^/",
+          "type" : "string"
         },
         "pageSize" : {
           "default" : 50,

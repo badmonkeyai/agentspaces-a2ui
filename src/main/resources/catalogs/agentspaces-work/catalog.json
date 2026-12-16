@@ -78,6 +78,10 @@
             "additionalProperties": false
           }
         },
+        "schemaRef": {
+          "type": "string",
+          "description": "a data card's schema IRI: each step's fields take their labels, help, options, rules and kind (a markdown field draws as the rich editor) from the JSON Schema at /_schemas/<iri>, as a Form's do"
+        },
         "values": {
           "type": "string",
           "pattern": "^/",
@@ -264,6 +268,11 @@
         "date": {
           "type": "string",
           "description": "the day it opens on (YYYY-MM-DD); today by default"
+        },
+        "rangePath": {
+          "type": "string",
+          "pattern": "^/_page/",
+          "description": "a page path where the calendar writes the range it shows, {start, end}: the first and the last visible day's start and end in the viewer's zone, as RFC 3339 instants in UTC; a binding reads the visible range by where.<startField> against <rangePath>/start and <rangePath>/end"
         },
         "eventAction": {
           "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/Action",
