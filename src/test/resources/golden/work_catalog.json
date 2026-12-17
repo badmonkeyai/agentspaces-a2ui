@@ -158,7 +158,7 @@
   "components" : {
     "Board" : {
       "additionalProperties" : false,
-      "description" : "Cards in lanes by a field's value, with work-in-progress limits, card metadata, a keyboard and menu move (Move to lane) and pointer drag; a move runs moveAction with {id, fromLane, toLane, position, rev} (the listbox pattern).",
+      "description" : "Cards in lanes by a field's value, with work-in-progress limits, card metadata, a keyboard and menu move (Move to lane) and pointer drag; a move runs moveAction with {id, fromLane, toLane, position, rev} (the listbox pattern). A press selects a card; cardAction runs from the selected card's Open control, a double click or Enter. A lane's head runs laneAction with {field, value, label}, such as toggleFilter, so the page's other views follow the lane.",
       "properties" : {
         "@accessibility" : {
           "$ref" : "#/$defs/AccessibilityAttributes"
@@ -201,6 +201,10 @@
         "idField" : {
           "default" : "_key",
           "type" : "string"
+        },
+        "laneAction" : {
+          "$ref" : "https://a2ui.org/specification/v1_0/common_types.json#/$defs/Action",
+          "description" : "an A2UI 1.0 action: an event for the agent, or a functionCall (a client function such as toggleFilter or sequence); relative @path bindings in it resolve against the item it acts on; a lane's head runs it with {field, value, label}"
         },
         "laneField" : {
           "minLength" : 1,
@@ -255,7 +259,7 @@
     },
     "Calendar" : {
       "additionalProperties" : false,
-      "description" : "Dated rows in month, week, day and agenda views, coloured by category from the look, with keyboard date navigation, slot and event selection, and rescheduling by drag or menu. Times are stored in UTC and shown in the viewer's zone; a date field carries no zone (the grid pattern).",
+      "description" : "Dated rows in month, week, day and agenda views, coloured by category from the look, with keyboard date navigation, slot and event selection, and rescheduling by drag or menu. The week and the day are a grid of hour slots (arrow keys between slots, Enter runs slotAction with the slot's {start, end}); a month day's \"+N more\" opens that day. A category of the legend runs categoryAction with {field, value}, such as toggleFilter. Times are stored in UTC and shown in the viewer's zone; a date field carries no zone (the grid pattern).",
       "properties" : {
         "@accessibility" : {
           "$ref" : "#/$defs/AccessibilityAttributes"
@@ -265,6 +269,10 @@
         },
         "@metadata" : {
           "$ref" : "#/$defs/ComponentMetadata"
+        },
+        "categoryAction" : {
+          "$ref" : "https://a2ui.org/specification/v1_0/common_types.json#/$defs/Action",
+          "description" : "an A2UI 1.0 action: an event for the agent, or a functionCall (a client function such as toggleFilter or sequence); relative @path bindings in it resolve against the item it acts on; a category of the legend runs it with {field, value}"
         },
         "categoryField" : {
           "type" : "string"

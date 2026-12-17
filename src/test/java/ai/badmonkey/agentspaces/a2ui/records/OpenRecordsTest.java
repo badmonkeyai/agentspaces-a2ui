@@ -83,9 +83,24 @@ class OpenRecordsTest {
     }
 
     static ChatProgress progress() {
-        return new ChatProgress(ChatProgress.VERSION, ChatProgress.idFor("m-1"), "main", "m-1", "workbench", TaskStates.WORKING,
+        return new ChatProgress(ChatProgress.V1, ChatProgress.idFor("m-1"), "main", "m-1", "workbench", TaskStates.WORKING,
                 List.of(new ChatProgress.Step("read q3-expenses.csv", ChatProgress.Step.READ, "data/q3-expenses.csv", AT),
                         new ChatProgress.Step("summarise", ChatProgress.Step.TOOL, "", AT.plusSeconds(2))), AT.plusSeconds(2));
+    }
+
+    /** A line the agent gave up on (version 2, SPEC §6.1a.7): failed, with the person's reason and its code. */
+    static ChatProgress progressV2Failed() {
+        return new ChatProgress(ChatProgress.V2, ChatProgress.idFor("m-1"), "main", "m-1", "workbench", TaskStates.FAILED,
+                List.of(new ChatProgress.Step("read q3-expenses.csv", ChatProgress.Step.READ, "data/q3-expenses.csv", AT),
+                        new ChatProgress.Step("the model did not answer after 4 tries; the agent stopped", ChatProgress.Step.TOOL, "chat", AT.plusSeconds(90))),
+                AT.plusSeconds(90), "The assistant could not reach its model right now.", ChatProgress.TIMEOUT);
+    }
+
+    /** A line that waits for the person's sign-in (version 2): auth-required, with the ask and its code. */
+    static ChatProgress progressV2Auth() {
+        return new ChatProgress(ChatProgress.V2, ChatProgress.idFor("m-2"), "main", "m-2", "workbench", TaskStates.AUTH_REQUIRED,
+                List.of(new ChatProgress.Step("waiting for your sign-in to crm", ChatProgress.Step.TOOL, "crm", AT.plusSeconds(3))),
+                AT.plusSeconds(3), "The assistant is waiting for your sign-in.", ChatProgress.SIGN_IN);
     }
 
     @Test
@@ -98,6 +113,81 @@ class OpenRecordsTest {
         pin("shared_file_v2", fileV2(), SharedFile.class);
         pin("working_on_v1", workingOn(), WorkingOn.class);
         pin("chat_progress_v1", progress(), ChatProgress.class);
+        pin("chat_progress_v2_failed", progressV2Failed(), ChatProgress.class);
+        pin("chat_progress_v2_auth", progressV2Auth(), ChatProgress.class);
+    }
+
+    @Test
+    void theVersionOneProgressGoldenStillDecodesAndEncodesToItsBytes() throws IOException {
+        byte[] v1 = HexFormat.of().parseHex(Files.readString(Path.of("src/test/resources/vectors/chat_progress_v1_cbor.hex"), StandardCharsets.UTF_8).trim());
+        ChatProgress read = CODEC.fromDocument(v1, ChatProgress.class);
+        assertThat(read).isEqualTo(progress());
+        assertThat(read.message()).as("a v1 line has no message").isNull();
+        assertThat(read.code()).as("a v1 line has no code").isNull();
+        assertThat(CODEC.toBytes(progress())).as("a v1 value encodes to exactly the v1 bytes").isEqualTo(v1);
+        assertThat(CODEC.toJson(progress())).doesNotContain("message").doesNotContain("code");
+        // a v2 document round-trips, both fields kept
+        ChatProgress failed = progressV2Failed();
+        assertThat(CODEC.fromDocument(CODEC.toBytes(failed), ChatProgress.class)).isEqualTo(failed);
+        assertThat(CODEC.toJson(failed)).contains("\"message\":\"The assistant could not reach its model right now.\"").contains("\"code\":\"timeout\"");
+    }
+
+    @Test
+    void versionTwoTakesTheTwoNewStatesAndVersionOneRefusesThem() {
+        for (String s : List.of(TaskStates.REJECTED, TaskStates.AUTH_REQUIRED)) {
+            assertThat(new ChatProgress(ChatProgress.V2, "p", "k", "m", "a", s, List.of(), AT).state()).isEqualTo(s);
+            assertThatThrownBy(() -> new ChatProgress(ChatProgress.V1, "p", "k", "m", "a", s, List.of(), AT))
+                    .as("v1 refuses %s", s).hasMessageContaining("version 1").hasMessageContaining(s);
+            assertThatThrownBy(() -> new WorkingOn(1, "w", "a", "k", List.of(), "", s, AT)).as("WorkingOn keeps the six").hasMessageContaining("state");
+        }
+        assertThatThrownBy(() -> new ChatProgress(3, "p", "k", "m", "a", TaskStates.WORKING, List.of(), AT)).hasMessageContaining("schemaVersion");
+        assertThatThrownBy(() -> new ChatProgress(0, "p", "k", "m", "a", TaskStates.WORKING, List.of(), AT)).hasMessageContaining("schemaVersion");
+        assertThatThrownBy(() -> new ChatProgress(ChatProgress.V2, "p", "k", "m", "a", "unspecified", List.of(), AT)).hasMessageContaining("state");
+        assertThatThrownBy(() -> new ChatProgress(ChatProgress.V1, "p", "k", "m", "a", TaskStates.FAILED, List.of(), AT, "why", null))
+                .hasMessageContaining("version 1").hasMessageContaining("message");
+        // the bounds of message and code, as FunctionResponse.Failure's
+        assertThat(new ChatProgress(ChatProgress.V2, "p", "k", "m", "a", TaskStates.FAILED, List.of(), AT, "x".repeat(512), "model-refused").message()).hasSize(512);
+        assertThatThrownBy(() -> new ChatProgress(ChatProgress.V2, "p", "k", "m", "a", TaskStates.FAILED, List.of(), AT, "x".repeat(513), ""))
+                .hasMessageContaining("512");
+        assertThatThrownBy(() -> new ChatProgress(ChatProgress.V2, "p", "k", "m", "a", TaskStates.FAILED, List.of(), AT, "two\nlines", ""))
+                .hasMessageContaining("control");
+        for (String bad : List.of("Model_Refused", "model refused", "-x", "9lives", "a".repeat(65))) {
+            assertThatThrownBy(() -> new ChatProgress(ChatProgress.V2, "p", "k", "m", "a", TaskStates.REJECTED, List.of(), AT, "", bad))
+                    .as("code %s", bad).hasMessageContaining("code");
+        }
+        assertThat(new ChatProgress(ChatProgress.V2, "p", "k", "m", "a", TaskStates.REJECTED, List.of(), AT, "", "a".repeat(64)).code()).hasSize(64);
+        // v2 turns null into ""
+        ChatProgress bare = new ChatProgress(ChatProgress.V2, "p", "k", "m", "a", null, null, AT);
+        assertThat(bare.message()).isEmpty();
+        assertThat(bare.code()).isEmpty();
+        assertThat(CODEC.toJson(bare)).contains("\"message\":\"\"").contains("\"code\":\"\"");
+    }
+
+    @Test
+    void theWellKnownCodesTellEachStopApart() {
+        // a guardrail's refusal and a provider refusing the agent's key are different codes (owner correction 2026-12-16)
+        assertThat(List.of(ChatProgress.GUARDRAIL, ChatProgress.BUDGET, ChatProgress.NO_MODEL, ChatProgress.MODEL_REFUSED, ChatProgress.BUSY,
+                ChatProgress.TIMEOUT, ChatProgress.PERSON_STOPPED, ChatProgress.RUN_STUCK, ChatProgress.CONFIRM, ChatProgress.SIGN_IN, ChatProgress.CONSENT,
+                ChatProgress.AGENT_STOPPED)).containsExactly("guardrail", "budget", "no-model", "model-refused", "busy", "timeout", "person-stopped",
+                "run-stuck", "confirm", "sign-in", "consent", "agent-stopped").doesNotHaveDuplicates();
+    }
+
+    @Test
+    void asVersionOneLowersTheNewStatesAndDropsTheFields() {
+        ChatProgress rejected = new ChatProgress(ChatProgress.V2, "p", "k", "m", "a", TaskStates.REJECTED, List.of(), AT, "The assistant has used its allowance for now.", ChatProgress.BUDGET);
+        ChatProgress lowered = rejected.asVersion(ChatProgress.V1);
+        assertThat(lowered.schemaVersion()).isEqualTo(1);
+        assertThat(lowered.state()).isEqualTo(TaskStates.FAILED);
+        assertThat(lowered.message()).isNull();
+        assertThat(lowered.code()).isNull();
+        assertThat(lowered.steps()).as("no reason step invented").isEmpty();
+        assertThat(progressV2Auth().asVersion(ChatProgress.V1).state()).isEqualTo(TaskStates.INPUT_REQUIRED);
+        assertThat(progressV2Failed().asVersion(ChatProgress.V1).state()).isEqualTo(TaskStates.FAILED);
+        assertThat(progressV2Failed().asVersion(ChatProgress.V1).steps()).isEqualTo(progressV2Failed().steps());
+        ChatProgress v1 = progress();
+        assertThat(v1.asVersion(ChatProgress.V1)).isSameAs(v1);
+        assertThat(progress().asVersion(ChatProgress.V2).message()).as("v1 raised to v2 takes the defaults").isEmpty();
+        assertThatThrownBy(() -> progress().asVersion(3)).hasMessageContaining("schemaVersion");
     }
 
     @Test
@@ -205,11 +295,19 @@ class OpenRecordsTest {
 
     @Test
     void theStatesAreTheTaskStatesOfA2a() {
-        assertThat(TaskStates.ALL).containsExactly("submitted", "working", "input-required", "completed", "failed", "canceled");
+        assertThat(TaskStates.V1).containsExactly("submitted", "working", "input-required", "completed", "failed", "canceled");
+        assertThat(TaskStates.ALL).as("A2A 1.0's eight writable states; UNSPECIFIED is never written")
+                .containsExactly("submitted", "working", "input-required", "completed", "failed", "canceled", "rejected", "auth-required");
         assertThat(TaskStates.isFinal(TaskStates.COMPLETED)).isTrue();
         assertThat(TaskStates.isFinal(TaskStates.CANCELED)).isTrue();
+        assertThat(TaskStates.isFinal(TaskStates.REJECTED)).as("rejected is terminal in A2A 1.0").isTrue();
         assertThat(TaskStates.isFinal(TaskStates.WORKING)).isFalse();
         assertThat(TaskStates.isFinal(TaskStates.INPUT_REQUIRED)).isFalse();
+        assertThat(TaskStates.isFinal(TaskStates.AUTH_REQUIRED)).isFalse();
+        assertThat(TaskStates.isInterrupted(TaskStates.INPUT_REQUIRED)).isTrue();
+        assertThat(TaskStates.isInterrupted(TaskStates.AUTH_REQUIRED)).isTrue();
+        assertThat(TaskStates.isInterrupted(TaskStates.REJECTED)).isFalse();
+        assertThat(TaskStates.isInterrupted(TaskStates.WORKING)).isFalse();
     }
 
     @Test
@@ -219,6 +317,14 @@ class OpenRecordsTest {
         assertThat(WorkingOn.RENEW).isEqualTo(Duration.ofSeconds(20));
         assertThat(ChatProgress.LEASE).isEqualTo(Duration.ofSeconds(30));
         assertThat(ChatProgress.RENEW).isEqualTo(Duration.ofSeconds(10));
+        // an ended line keeps its reason five minutes; a completed or working one keeps the short lease
+        assertThat(ChatProgress.ENDED_LEASE).isEqualTo(Duration.ofMinutes(5));
+        for (String s : List.of(TaskStates.FAILED, TaskStates.REJECTED, TaskStates.CANCELED, TaskStates.INPUT_REQUIRED, TaskStates.AUTH_REQUIRED)) {
+            assertThat(new ChatProgress(ChatProgress.V2, "p", "k", "m", "a", s, List.of(), AT).lease()).as(s).isEqualTo(ChatProgress.ENDED_LEASE);
+        }
+        for (String s : List.of(TaskStates.SUBMITTED, TaskStates.WORKING, TaskStates.COMPLETED)) {
+            assertThat(new ChatProgress(ChatProgress.V2, "p", "k", "m", "a", s, List.of(), AT).lease()).as(s).isEqualTo(ChatProgress.LEASE);
+        }
         assertThat(ChatProgress.idFor("m-1")).as("one entry per line, updated in place").isEqualTo(ChatProgress.idFor("m-1")).isEqualTo("progress-m-1");
         assertThat(WorkingOn.idFor("workbench", "main")).isEqualTo("working-workbench-main");
     }
@@ -240,7 +346,7 @@ class OpenRecordsTest {
     void aWriterWritesVersionTwoOnlyWhenEveryReaderAdvertisesTheHint() {
         Map.Entry<String, String> hint = A2uiRecords.hint();
         assertThat(hint.getKey()).isEqualTo("a2ui.records");
-        assertThat(hint.getValue()).isEqualTo("3");
+        assertThat(hint.getValue()).isEqualTo("4");
         Map<String, String> v2 = Map.of("a2ui.records", "2", "wire.hashes", "1");
         Map<String, String> later = Map.of("a2ui.records", "3");
         Map<String, String> old = Map.of("wire.hashes", "1");
@@ -257,6 +363,33 @@ class OpenRecordsTest {
         assertThat(A2uiRecords.versionFor(List.of(later, old), 3)).isEqualTo(1);
         assertThat(A2uiRecords.versionFor(List.of(Map.of("a2ui.records", "9")), 3)).isEqualTo(3);
         assertThat(A2uiRecords.versionFor(List.of(), 3)).isEqualTo(3);
+    }
+
+    @Test
+    void theHintLevelStopsAnOldReaderFromGettingProgressVersionTwo() {
+        Map<String, String> three = Map.of("a2ui.records", "3");
+        Map<String, String> four = Map.of("a2ui.records", "4");
+        Map<String, String> none = Map.of();
+        // the per-record table
+        assertThat(A2uiRecords.latest("ChatProgress")).isEqualTo(2);
+        assertThat(A2uiRecords.level("ChatProgress", 2)).isEqualTo(4);
+        assertThat(A2uiRecords.level(ChatProgress.IRI, 1)).isEqualTo(1);
+        assertThat(A2uiRecords.level("ChatMessage", 3)).isEqualTo(3);
+        assertThat(A2uiRecords.level("SharedFile", 2)).isEqualTo(2);
+        // ChatProgress: a reader at 3 gets v1, all at 4 get v2
+        assertThat(A2uiRecords.versionFor("ChatProgress", List.of(three))).as("a reader at 3 would throw on rejected").isEqualTo(1);
+        assertThat(A2uiRecords.versionFor(ChatProgress.IRI, List.of(four, three))).isEqualTo(1);
+        assertThat(A2uiRecords.versionFor("ChatProgress", List.of(four, four))).isEqualTo(2);
+        assertThat(A2uiRecords.versionFor("ChatProgress", List.of())).as("no reader").isEqualTo(2);
+        // the others keep their levels
+        assertThat(A2uiRecords.versionFor("ChatMessage", List.of(three))).isEqualTo(3);
+        assertThat(A2uiRecords.versionFor("ChatMessage", List.of(four))).isEqualTo(3);
+        assertThat(A2uiRecords.versionFor("ChatMessage", List.of(four, Map.of("a2ui.records", "2")))).isEqualTo(2);
+        assertThat(A2uiRecords.versionFor("ChatMessage", List.of(four, none))).isEqualTo(1);
+        assertThat(A2uiRecords.versionFor("SharedFile", List.of(four))).isEqualTo(2);
+        assertThat(A2uiRecords.versionFor("WorkingOn", List.of(four))).isEqualTo(1);
+        assertThat(A2uiRecords.versionFor("FunctionResponse", List.of())).isEqualTo(1);
+        assertThat(A2uiRecords.versionFor("ChatProgress", List.of(Map.of("a2ui.records", "four")))).isEqualTo(1);
     }
 
     private static <T> void pin(String name, T value, Class<T> type) throws IOException {

@@ -2214,7 +2214,7 @@
     },
     "export" : {
       "allowedCallers" : "rendererOnly",
-      "description" : "Saves a binding's rows as CSV (through the host's export route for a binding the host pages, else from the rows on the page), or the surface's chart as PNG. A cell that starts as a formula is neutralized.",
+      "description" : "Saves a binding's rows as CSV (through the host's export route for a binding the host pages, else from the rows on the page, less the rows the page filters named in filterBy do not admit), or a chart as PNG (the chart of the component named in chart, the one whose menu was pressed; else the surface's first), its styles inlined so the look's colours resolve. A cell that starts as a formula is neutralized.",
       "properties" : {
         "@call" : {
           "const" : "export"
@@ -2226,6 +2226,19 @@
               "description" : "the binding's JSON pointer, such as /rows",
               "minLength" : 1,
               "type" : "string"
+            },
+            "chart" : {
+              "description" : "the id of the component whose chart a PNG draws: the view whose Export menu was pressed",
+              "pattern" : "^[A-Za-z0-9_.:-]{1,128}$",
+              "type" : "string"
+            },
+            "filterBy" : {
+              "description" : "the page filters (/_page/filters/<field>) a CSV from the rows on the page follows, as the view's own filterBy: the rows they do not admit are left out",
+              "items" : {
+                "type" : "string"
+              },
+              "maxItems" : 16,
+              "type" : "array"
             },
             "format" : {
               "enum" : [ "csv", "png" ]

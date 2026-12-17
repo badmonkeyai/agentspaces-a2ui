@@ -32,7 +32,7 @@ import java.util.Objects;
  * @param key           a thread or a record key
  * @param files         the paths it holds
  * @param task          what it does, at most 120 characters
- * @param state         an A2A task state ({@link TaskStates})
+ * @param state         an A2A task state, one of the six of {@link TaskStates#V1}
  * @param since         when it took the work
  */
 public record WorkingOn(int schemaVersion, String id, String agent, String key, List<String> files, String task, String state, Instant since) {
@@ -54,7 +54,7 @@ public record WorkingOn(int schemaVersion, String id, String agent, String key, 
         if (task.length() > MAX_TASK) {
             throw new IllegalArgumentException("a task line is at most 120 characters: " + task.length());
         }
-        state = TaskStates.require(state == null ? TaskStates.WORKING : state);
+        state = TaskStates.requireV1(state == null ? TaskStates.WORKING : state);
         Objects.requireNonNull(since, "since");
     }
 

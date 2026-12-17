@@ -4,6 +4,14 @@ What changed in the A2UI records, the pen, and the open catalogs, newest first.
 
 ## Unreleased: 0.8.0
 
+- **`ChatProgress` version 2** (2026-12-16, SPEC v0.1.40). Additive; a version 1 value keeps its bytes.
+  - **`message` and `code`**: the sentence a person reads (at most 512 characters) and a short word saying why (`[a-z][a-z0-9-]{0,63}`, from a listed set). Null and omitted at version 1, empty when absent at version 2. The old eight-argument constructor stays.
+  - **States**: `TaskStates.ALL` is A2A 1.0's eight writable states, adding `rejected` (terminal) and `auth-required` (interrupted); `TaskStates.V1` is the six that `WorkingOn` and `ChatProgress` version 1 keep. `isFinal` includes `rejected`; `isInterrupted` is new.
+  - **`ChatProgress.ENDED_LEASE`** (5 minutes) for a line that ended failed, rejected or canceled, or waits; `asVersion(1)` lowers `rejected` to `failed` and `auth-required` to `input-required`.
+  - **The hint is a level**: `A2uiRecords.HINT_VALUE` is 4, and `A2uiRecords.level(type, version)` with `versionFor(type, readerHints)` picks the version per record. `ChatProgress` version 2 needs level 4.
+  - **`ChatProgressMapping`**: a line as an A2A 1.0 `TaskStatus` and as AG-UI events.
+  - New vectors `chat_progress_v2_failed` and `chat_progress_v2_auth`. The `Chat` description names the reason, so `golden/widgets_catalog.json` is regenerated.
+
 - **The look's `finish` token** (2026-12-15). Additive. `look-and-feel.schema.json`: a mode may name `finish`, `flat` (the default when absent) or `gradient` (a subtle top-lit gradient on controls, bars and headers). A look without it stays valid as it was.
 
 - **`DataTable.bulk`** (2026-12-14). Additive. `{key, label?, actions: [{action, label}]}`: a checkbox column picks rows by their record key, and a bar offers each action, dispatched once with `{keys, submission}` (at most 100 keys).

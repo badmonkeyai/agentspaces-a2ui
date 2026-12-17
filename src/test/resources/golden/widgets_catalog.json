@@ -109,7 +109,7 @@
     },
     "Chat" : {
       "additionalProperties" : false,
-      "description" : "The one agentic chat: a thread of ChatMessage rows as bubbles, the agent named over it, suggestions, a Send box, drafts kept across redraws, times in the viewer's zone, the visitor's own thread; a progress line and the agent's steps from the line's ChatProgress in the A2A task words, and 'the agent stopped' with Retry when it lapses while working; Markdown answers with code blocks that copy; attachment and citation chips; the controls copy, retry, stop and feedback as actions.",
+      "description" : "The one agentic chat: a thread of ChatMessage rows as bubbles, the agent named over it, suggestions, a Send box, drafts kept across redraws, times in the viewer's zone, the visitor's own thread; a progress line and the agent's steps from the line's ChatProgress in the A2A task words, the agent's reason (its message) when a line fails, is rejected or waits for the person's input or sign-in, and 'the agent stopped' with Retry when it lapses while working; Markdown answers with code blocks that copy; attachment and citation chips; the controls copy, retry, stop and feedback as actions.",
       "element" : "agentspaces-chat",
       "entry" : "https://badmonkey.ai/agentspaces/a2ui/v1/ChatMessage",
       "properties" : {

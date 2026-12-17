@@ -102,8 +102,11 @@ class RecordContractsTest {
                         "by", "", "sharedWith", List.of(), "at", NOW, "path", "", "replaces", ""),
                 of(WorkingOn.class, Map.of("state", TaskStates.WORKING), "id", R, "agent", R, "key", "", "files", List.of(), "task", "", "state", TaskStates.WORKING,
                         "since", R),
-                of(ChatProgress.class, Map.of("state", TaskStates.WORKING), "id", R, "key", R, "inReplyTo", R, "agent", R, "state", TaskStates.SUBMITTED,
-                        "steps", List.of(), "at", R),
+                // SPEC §6.1a.7: a v1 line keeps message and code null, a v2 one takes "" for each
+                of(ChatProgress.class, nullable("state", TaskStates.WORKING, "message", null, "code", null), "id", R, "key", R, "inReplyTo", R, "agent", R,
+                        "state", TaskStates.SUBMITTED, "steps", List.of(), "at", R, "message", T, "code", T),
+                of(ChatProgress.class, Map.of("schemaVersion", 2, "state", TaskStates.WORKING), "id", R, "key", R, "inReplyTo", R, "agent", R,
+                        "state", TaskStates.SUBMITTED, "steps", List.of(), "at", R, "message", "", "code", ""),
                 of(ChatProgress.Step.class, Map.of("kind", ChatProgress.Step.READ), "label", "", "kind", R, "ref", "", "at", R),
                 // GEO-V-07: an agent's answer to a page's function call; a null value is the answer of a function that returns nothing
                 of(FunctionResponse.class, nullable("functionCallId", "call-1", "value", "ok", "error", null), "app", R, "surfaceId", R, "session", "", "functionCallId", R,

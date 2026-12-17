@@ -24,22 +24,23 @@ import java.util.Map;
  * entries a chat, a file tree and a progress line read, and an agent's answer to a page's function call, under the open namespace {@link #NAMESPACE}. A peer that maps
  * this package names each record {@code NAMESPACE + simple name} on the wire.
  *
- * <p>{@link ChatMessage} and {@link SharedFile} have a version 2 whose new fields are omitted while null, so a version 1
- * value encodes to exactly the version 1 bytes. SPEC §9.1 rule P1 lets a strict reader refuse a field it does not know,
- * so a member that reads version 2 advertises the member hint {@code a2ui.records=2} ({@link #hint()}), and a writer
- * writes version 2 into a group only when every member that reads the type advertises it ({@link #writesV2}).
- * Readers take both versions through 0.6.x.
+ * <p>{@link ChatMessage}, {@link SharedFile} and {@link ChatProgress} have later versions whose new fields are omitted
+ * while null, so a version 1 value encodes to exactly the version 1 bytes. SPEC §9.1 rule P1 lets a strict reader refuse
+ * a field it does not know, so a member advertises the member hint {@code a2ui.records} at the level it reads
+ * ({@link #hint()}), and a writer writes a version into a group only when every member that reads the type advertises
+ * that version's {@link #level} ({@link #versionFor(String, Collection)}).
  */
 public final class A2uiRecords {
 
     /** The open namespace of the records. */
     public static final String NAMESPACE = "https://badmonkey.ai/agentspaces/a2ui/v1/";
     /**
-     * The member hint a reader advertises, and its value: the newest version of the records it reads. 3 since slice 6.4
-     * of srad/cards.md (the chat's confirm block, {@link ChatMessage#V3}); a reader at 3 reads every version before it.
+     * The member hint a reader advertises, and its value: the level of the records it reads. 3 since slice 6.4 of
+     * srad/cards.md (the chat's confirm block, {@link ChatMessage#V3}); 4 since SPEC §6.1a.7
+     * ({@link ChatProgress#V2}). A reader at a level reads every version the {@link #level} table puts at or below it.
      */
     public static final String HINT = "a2ui.records";
-    public static final String HINT_VALUE = "3";
+    public static final String HINT_VALUE = "4";
     /** The five records, in the order the SPEC lists them; {@link FunctionResponse} joined in 0.7.0 and has one version. */
     public static final List<Class<?>> RECORDS = List.of(ChatMessage.class, SharedFile.class, WorkingOn.class, ChatProgress.class, FunctionResponse.class);
 
@@ -73,9 +74,11 @@ public final class A2uiRecords {
     }
 
     /**
-     * The version a writer writes of a record whose newest version is {@code latest}: the lowest level the readers
-     * advertise ({@code a2ui.records}, 1 when a reader names none or a level that does not read), never above
-     * {@code latest}; {@code latest} when no member reads the type.
+     * The version a writer writes of a record whose newest version is {@code latest} and whose versions need the level
+     * of their own number: the lowest level the readers advertise ({@code a2ui.records}, 1 when a reader names none or a
+     * level that does not read), never above {@code latest}; {@code latest} when no member reads the type. It holds for
+     * ChatMessage and SharedFile only: a writer of ChatProgress uses {@link #versionFor(String, Collection)}, whose
+     * table puts version 2 at level 4.
      */
     public static int versionFor(Collection<Map<String, String>> readerHints, int latest) {
         int v = latest;
@@ -87,14 +90,59 @@ public final class A2uiRecords {
         return v;
     }
 
-    /** The newest version of a record, by its simple name or IRI: 3 for ChatMessage, 2 for SharedFile, 1 for the rest. */
+    /**
+     * The newest version of a record, by its simple name or IRI: 3 for ChatMessage, 2 for SharedFile and ChatProgress, 1
+     * for the rest.
+     */
     public static int latest(String type) {
-        String simple = type == null ? "" : type.substring(type.lastIndexOf('/') + 1);
-        return switch (simple) {
+        return switch (simple(type)) {
             case "ChatMessage" -> ChatMessage.V3;
             case "SharedFile" -> SharedFile.V2;
+            case "ChatProgress" -> ChatProgress.V2;
             default -> 1;
         };
+    }
+
+    /**
+     * The hint level a reader must advertise to be written a version of a record (by its simple name or IRI), the
+     * per-record table of the hint: version 1 of every record needs none (level 1); ChatMessage version 2 and SharedFile
+     * version 2 need 2, ChatMessage version 3 needs 3, and ChatProgress version 2 needs 4, since its new states would
+     * break a reader at 3. WorkingOn and FunctionResponse have one version.
+     */
+    public static int level(String type, int version) {
+        if (version <= 1) {
+            return 1;
+        }
+        return switch (simple(type)) {
+            case "ChatProgress" -> 4;
+            default -> version;   // ChatMessage 2 and 3, SharedFile 2: the level is the version
+        };
+    }
+
+    /**
+     * The version a writer writes of a record (by its simple name or IRI) for the members that read it: the newest
+     * version whose {@link #level} every reader advertises in {@code a2ui.records} (a reader that names none, or a
+     * level that does not read, is at 1); the newest version when no member reads the type.
+     *
+     * @param type        the record's simple name or IRI
+     * @param readerHints the hints of each member that reads the type
+     */
+    public static int versionFor(String type, Collection<Map<String, String>> readerHints) {
+        int lowest = Integer.MAX_VALUE;
+        for (Map<String, String> hints : readerHints) {
+            String h = hints.get(HINT);
+            lowest = Math.min(lowest, h != null && h.matches("\\d{1,9}") ? Math.max(1, Integer.parseInt(h)) : 1);
+        }
+        for (int v = latest(type); v > 1; v--) {
+            if (level(type, v) <= lowest) {
+                return v;
+            }
+        }
+        return 1;
+    }
+
+    private static String simple(String type) {
+        return type == null ? "" : type.substring(type.lastIndexOf('/') + 1);
     }
 
     /** A path in a tree of files: relative, {@code /}-separated, at most 512 bytes, no empty, {@code .} or {@code ..} segment, no backslash or control character. */

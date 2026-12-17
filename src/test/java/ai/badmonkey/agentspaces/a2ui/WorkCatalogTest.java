@@ -44,10 +44,10 @@ class WorkCatalogTest {
         assertThat(WorkCatalog.componentNames()).containsExactlyElementsOf(WorkCatalog.COMPONENTS);
         assertThat(WorkCatalog.PATTERNS.keySet()).containsExactlyInAnyOrderElementsOf(WorkCatalog.COMPONENTS);
         // every move is a declared A2UI action; Board's move carries {id, fromLane, toLane, position, rev}
-        for (String action : List.of("moveAction", "cardAction")) {
+        for (String action : List.of("moveAction", "cardAction", "laneAction")) {
             assertThat(catalog.at("/components/Board/properties/" + action + "/$ref").asText()).endsWith("common_types.json#/$defs/Action");
         }
-        for (String action : List.of("eventAction", "slotAction", "moveAction")) {
+        for (String action : List.of("eventAction", "slotAction", "moveAction", "categoryAction")) {
             assertThat(catalog.at("/components/Calendar/properties/" + action + "/$ref").asText()).endsWith("common_types.json#/$defs/Action");
         }
         assertThat(catalog.at("/components/Calendar/properties/view/enum").toString()).isEqualTo("[\"month\",\"week\",\"day\",\"agenda\"]");
