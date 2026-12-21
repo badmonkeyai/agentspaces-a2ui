@@ -38,7 +38,8 @@ class BlocksCatalogTest {
         JsonNode c = BlocksCatalog.catalog();
         assertThat(c.path("catalogId").asText()).isEqualTo(BlocksCatalog.ID);
         assertThat(BlocksCatalog.componentNames()).containsExactlyElementsOf(BlocksCatalog.COMPONENTS);
-        List<String> fences = new ArrayList<>(List.of("code", "image"));
+        // image draws a file of the app's, and a2ui a host-compiled screen (an agent's Express block): neither is a component here
+        List<String> fences = new ArrayList<>(List.of("code", "image", "a2ui"));
         for (String name : BlocksCatalog.COMPONENTS) {
             JsonNode comp = c.path("components").path(name);
             assertThat(comp.path("description").asText()).as(name).contains("draws");

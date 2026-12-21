@@ -30,8 +30,11 @@ public final class BlocksCatalog {
     public static final String ID = "agentspaces-blocks";
     public static final String CATALOG_PATH = "/catalogs/agentspaces-blocks/catalog.json";
     public static final List<String> COMPONENTS = List.of("CodeBlock", "Diagram", "DependencyGraph", "ChartBlock", "TableBlock");
-    /** The fence languages a Chat's {@code blocks} may name: each component's, and image for a Markdown image of the app's files. */
-    public static final List<String> FENCES = List.of("code", "mermaid", "deps", "graph", "chart", "csv", "table", "image");
+    /**
+     * The fence languages a Chat's {@code blocks} may name: each component's, image for a Markdown image of the app's files,
+     * and a2ui for an agent's A2UI Express block, which the host compiles, checks and draws as a small screen under the answer.
+     */
+    public static final List<String> FENCES = List.of("code", "mermaid", "deps", "graph", "chart", "csv", "table", "image", "a2ui");
 
     private BlocksCatalog() {
     }

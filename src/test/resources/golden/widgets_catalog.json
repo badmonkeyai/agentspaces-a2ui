@@ -132,9 +132,9 @@
           "type" : "boolean"
         },
         "blocks" : {
-          "description" : "the fence languages of an answer's Markdown this chat draws with the agentspaces-blocks catalog's components (code highlights every other language); image draws a Markdown image whose address is file:<id> from the rows at files, through the page's file source; a remote image stays its words with its address; every other block draws as code",
+          "description" : "the fence languages of an answer's Markdown this chat draws with the agentspaces-blocks catalog's components (code highlights every other language); image draws a Markdown image whose address is file:<id> from the rows at files, through the page's file source; a remote image stays its words with its address; a2ui draws an agent's A2UI Express block as a small screen under its answer, compiled and checked by the host (one a host does not draw is a short note, never its markup); every other block draws as code",
           "items" : {
-            "enum" : [ "code", "mermaid", "deps", "graph", "chart", "csv", "table", "image" ]
+            "enum" : [ "code", "mermaid", "deps", "graph", "chart", "csv", "table", "image", "a2ui" ]
           },
           "type" : "array"
         },
