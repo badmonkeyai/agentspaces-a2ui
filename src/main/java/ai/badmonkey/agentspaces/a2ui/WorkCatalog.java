@@ -22,18 +22,20 @@ import java.util.Map;
 
 /**
  * The open {@code agentspaces-work} catalog: the components people work with in a business application (Stepper for a
- * guided intake, Board for cards in lanes, Calendar for dated work, RichEditor for notes), as one JSON document in
+ * guided intake, Board for cards in lanes, Calendar for dated work by day or by resource, RichEditor for notes and
+ * tables, FlowCanvas for typed nodes and edges), as one JSON document in
  * A2UI's catalog shape beside {@link VizCatalog}. A renderer ships it as its own bundle entry, and a page mixes its
  * components with agentspaces-viz through each component's {@code @catalogId}. Every move a component offers has a
- * keyboard and menu way as well as drag, and an editor stores sanitized CommonMark, never HTML.
+ * keyboard and menu way as well as drag, an editor stores sanitized CommonMark, never HTML, and a canvas stores plain
+ * {@code {nodes, edges}} data ({@code $defs/FlowGraph}).
  */
 public final class WorkCatalog {
 
     public static final String ID = "agentspaces-work";
     public static final String CATALOG_PATH = "/catalogs/agentspaces-work/catalog.json";
-    public static final List<String> COMPONENTS = List.of("Stepper", "Board", "Calendar", "RichEditor");
+    public static final List<String> COMPONENTS = List.of("Stepper", "Board", "Calendar", "RichEditor", "FlowCanvas");
     /** The WAI-ARIA Authoring Practices pattern each component follows. */
-    public static final Map<String, String> PATTERNS = Map.of("Stepper", "tabs", "Board", "listbox", "Calendar", "grid", "RichEditor", "toolbar");
+    public static final Map<String, String> PATTERNS = Map.of("Stepper", "tabs", "Board", "listbox", "Calendar", "grid", "RichEditor", "toolbar", "FlowCanvas", "toolbar");
 
     private WorkCatalog() {
     }

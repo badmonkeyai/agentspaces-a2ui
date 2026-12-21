@@ -198,7 +198,34 @@ class VizCatalogTest {
         JsonNode type = mode.path("properties").path("type").path("properties");
         assertThat(type.path("mono").path("pattern").asText()).isEqualTo(type.path("family").path("pattern").asText());
         assertThat(mode.path("properties").path("type").has("required")).isFalse();
-        assertThat(VizCatalog.lookAndFeelSchema().path("properties").path("schemaVersion").path("const").asInt()).isEqualTo(1);
+        assertThat(VizCatalog.lookAndFeelSchema().path("properties").path("schemaVersion").path("enum")).extracting(JsonNode::asInt).containsExactly(1, 2);
+    }
+
+    @Test
+    void versionTwoAddsTheBrandAndTheBreakpointsAndTheMarkIsAnImageAddressOnly() {
+        // A look of version 2 may name a brand (a title, a mark drawn as an image, the header's colours) and breakpoints
+        // (density, type scale and radius below and from 768 px); both are optional, so a version 1 look stays valid
+        JsonNode schema = VizCatalog.lookAndFeelSchema();
+        assertThat(schema.path("required")).extracting(JsonNode::asText).containsExactlyInAnyOrder("schemaVersion", "id", "tokens");
+        JsonNode brand = schema.path("$defs").path("brand");
+        assertThat(brand.path("required")).extracting(JsonNode::asText).containsExactly("title");
+        assertThat(brand.path("properties").path("title").path("maxLength").asInt()).isEqualTo(60);
+        JsonNode mark = brand.path("properties").path("mark");
+        assertThat(mark.path("required")).extracting(JsonNode::asText).containsExactly("src", "alt");
+        assertThat(mark.path("properties").path("size").path("maximum").asInt()).isEqualTo(131072);
+        assertThat(mark.path("properties").path("mediaType").path("enum")).extracting(JsonNode::asText).containsExactly("image/svg+xml", "image/png");
+        java.util.regex.Pattern src = java.util.regex.Pattern.compile(mark.path("properties").path("src").path("pattern").asText());
+        for (String ok : List.of("/apps/claims/brand/mark?v=0a1b", "https://cdn.example/mark.svg")) {
+            assertThat(src.matcher(ok).find()).as(ok).isTrue();
+        }
+        for (String refused : List.of("javascript:alert(1)", "data:image/svg+xml,<svg/>", "//elsewhere.example/m.svg", "http://plain.example/m.svg", "/a/../b", " /a")) {
+            assertThat(src.matcher(refused).find()).as(refused).isFalse();
+        }
+        JsonNode breakpoint = schema.path("$defs").path("breakpoint").path("properties");
+        assertThat(breakpoint.path("density").path("enum")).extracting(JsonNode::asText).containsExactly("comfortable", "compact");
+        assertThat(breakpoint.path("scale").path("minItems").asInt()).isEqualTo(5);
+        assertThat(breakpoint.path("radius").path("maximum").asInt()).isEqualTo(24);
+        assertThat(schema.path("properties").path("breakpoints").path("properties").fieldNames()).toIterable().containsExactly("mobile", "desktop");
     }
 
     @Test
@@ -412,7 +439,8 @@ class VizCatalogTest {
 
     /**
      * The page chrome of agentspaces-viz (Drawer, FilterBar, Badge, ProgressBar, Breadcrumb, EmptyState, DiffViewer), a
-     * form in sections, and the work catalog (Stepper, Board, Calendar, RichEditor): one golden each, for the gallery
+     * form in sections, and the work catalog (Stepper, Board, Calendar, RichEditor, FlowCanvas, with the calendar's resource
+     * view and the editor's table as states of their own): one golden each, for the gallery
      * and the renderer's conformance test.
      */
     static List<Map<String, Object>> workGoldens() {
@@ -457,6 +485,30 @@ class VizCatalogTest {
                 List.of("Inspections", "Roof inspection", "Basement survey")));
         out.add(golden("RichEditor", WorkCatalog.ID, List.of(Map.of("id", "notes", "component", "RichEditor", "value", "/notes", "label", "Adjuster notes", "maxLength", 2000)),
                 Map.of("notes", "## Findings\n\n- [x] Roof checked\n- [ ] Basement"), List.of("Adjuster notes")));
+        // srad/a2ui-remix.md RMX-K-11: the calendar's resource view, a row per crew and a column per day of the week
+        out.add(golden("Calendar", "resource", WorkCatalog.ID, List.of(Map.ofEntries(Map.entry("id", "crews"), Map.entry("component", "Calendar"), Map.entry("title", "Crews"),
+                Map.entry("rows", "/visits"), Map.entry("startField", "start"), Map.entry("endField", "end"), Map.entry("titleField", "title"), Map.entry("categoryField", "kind"),
+                Map.entry("resourceField", "crew"), Map.entry("date", "2026-12-14"), Map.entry("view", "resource"),
+                Map.entry("resources", List.of(Map.of("value", "north", "label", "North crew"), Map.of("value", "south", "label", "South crew"))))),
+                Map.of("visits", List.of(Map.of("_key", "v-1", "start", "2026-12-14", "title", "Roof inspection", "kind", "roof", "crew", "north"),
+                        Map.of("_key", "v-2", "start", "2026-12-16T09:30:00Z", "end", "2026-12-16T11:00:00Z", "title", "Basement survey", "kind", "water", "crew", "south"))),
+                List.of("Crews", "North crew", "South crew", "Roof inspection", "Basement survey")));
+        // RMX-K-12: a table in the editor's notes (a GFM pipe table)
+        out.add(golden("RichEditor", "table", WorkCatalog.ID, List.of(Map.of("id", "rooms", "component", "RichEditor", "value", "/rooms", "label", "Rooms inspected")),
+                Map.of("rooms", "| Room | Damage |\n| --- | --- |\n| Kitchen | Water |\n| Hall | None |"), List.of("Rooms inspected")));
+        // RMX-K-06: a canvas of typed nodes and an edge between matching ports, with its palette and inspector fields
+        out.add(golden("FlowCanvas", WorkCatalog.ID, List.of(Map.of("id", "routing", "component", "FlowCanvas", "title", "Claim routing", "value", "/flow", "grid", 16,
+                "palette", List.of(
+                        Map.of("type", "intake", "label", "Intake", "ports", List.of(Map.of("id", "out", "direction", "out", "type", "claim"))),
+                        Map.of("type", "review", "label", "Review", "ports", List.of(Map.of("id", "in", "direction", "in", "type", "claim"), Map.of("id", "out", "direction", "out", "type", "claim")),
+                                "fields", List.of(Map.of("name", "reviewer", "label", "Reviewer"), Map.of("name", "limit", "label", "Limit", "type", "number"))),
+                        Map.of("type", "payout", "label", "Payout", "shape", "ellipse", "ports", List.of(Map.of("id", "in", "direction", "in", "type", "claim")))))),
+                Map.of("flow", Map.of("nodes", List.of(Map.of("id", "n-1", "type", "intake", "x", 32, "y", 48, "label", "New claim"),
+                                Map.of("id", "n-2", "type", "review", "x", 240, "y", 48, "label", "Adjuster review", "data", Map.of("reviewer", "ada", "limit", 5000)),
+                                Map.of("id", "n-3", "type", "payout", "x", 448, "y", 48, "label", "Pay the claim")),
+                        "edges", List.of(Map.of("id", "e-1", "from", "n-1", "fromPort", "out", "to", "n-2", "toPort", "in"),
+                                Map.of("id", "e-2", "from", "n-2", "fromPort", "out", "to", "n-3", "toPort", "in", "label", "approved")))),
+                List.of("Claim routing", "Intake", "Review", "Payout", "New claim", "Adjuster review", "Pay the claim")));
         return out;
     }
 

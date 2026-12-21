@@ -219,15 +219,21 @@
       },
       "Calendar" : {
         "a11yNote" : "The month is a grid with arrow keys; an event moves by its Move menu as well as by drag.",
-        "dataShape" : "rows: a table; startField, endField, titleField, categoryField; times in UTC, dates without a zone.",
+        "dataShape" : "rows: a table; startField, endField, titleField, categoryField, resourceField (the resource view's rows); times in UTC, dates without a zone.",
         "pairsWith" : [ "FilterBar", "KeyValue" ],
-        "whenToUse" : "Dated work: inspections, shifts, due dates, by month, week, day or as an agenda."
+        "whenToUse" : "Dated work: inspections, shifts, due dates, by month, week, day, as an agenda, or by resource (a row per person, crew or room)."
+      },
+      "FlowCanvas" : {
+        "a11yNote" : "Each node is a button: the arrow keys nudge it, Delete removes it; the inspector connects, renames and resizes, so drag is never the only way.",
+        "dataShape" : "value: where {nodes, edges} lives; palette: node types with their ports, shape, size and inspector fields; grid and snap; an optional changeAction.",
+        "pairsWith" : [ "KeyValue", "Stepper" ],
+        "whenToUse" : "A flow, a diagram or a sketch: typed nodes from a palette, joined by edges between matching ports, such as a process, a routing or a damage sketch."
       },
       "RichEditor" : {
         "a11yNote" : "The toolbar is a toolbar of labelled buttons; the counts are read politely; the text stays plain CommonMark.",
         "dataShape" : "value: where the CommonMark text lives; label; an optional maxLength.",
         "pairsWith" : [ "Stepper", "KeyValue" ],
-        "whenToUse" : "Notes and descriptions with headings, emphasis, lists, checklists, links and quotes."
+        "whenToUse" : "Notes and descriptions with headings, emphasis, lists, checklists, links, quotes and tables."
       },
       "Stepper" : {
         "a11yNote" : "The steps are tabs with a progress meter; a step's errors sit beside its fields.",

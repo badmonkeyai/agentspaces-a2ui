@@ -4,6 +4,17 @@ What changed in the A2UI records, the pen, and the open catalogs, newest first.
 
 ## Unreleased: 0.8.0
 
+- **Look and feel version 2** (2026-12-21). Additive: a version 1 look stays valid.
+  - `schemaVersion` is 1 or 2. Version 2 may name a `brand`: a `title` (1 to 60 characters), a `mark` (`src`, a same-origin path or an https URL and never a `data:` or `javascript:` URL; `alt`; `mediaType`, SVG or PNG; `digest`; `size`, at most 131,072 bytes) and `colors` (`header`, `headerInk`).
+  - It may name `breakpoints`: `mobile` (below 768 px) and `desktop` (from 768 px), each a `density`, a five-step type `scale` and a `radius` from 0 to 24.
+  - `VizCatalogTest` checks the new shape and the mark address pattern's refusals.
+
+- **Work catalog release 2** (2026-12-21, RMX-K-06, K-11, K-12). Additive: a surface valid before stays valid.
+  - **`FlowCanvas`**: `value` (where `{nodes, edges}` lives), `palette` of `$defs/FlowNodeType` (type, label, shape, width, height, `ports` of `$defs/FlowPort` with a direction and a type, inspector `fields` of `$defs/FlowField`), `grid`, `snap`, `height`, `maxNodes`, `readOnly` and `changeAction`. `$defs/FlowGraph` declares what it stores: plain data, a node's `data` holding strings, numbers and booleans only. `WorkCatalog.PATTERNS` names it a toolbar.
+  - **`Calendar`**: `view` takes `resource`; `resourceField` and `resources` name its rows. `slotAction` and `moveAction` carry `resource` in that view.
+  - **`RichEditor`**: tables (GitHub Flavored Markdown pipe tables), still stored as sanitized CommonMark.
+  - The profile's hints name `FlowCanvas`; new goldens `FlowCanvas`, `Calendar/resource` and `RichEditor/table`; `golden/work_catalog.json`, `golden/catalog_profile.json` and `golden/surfaces.json` are regenerated. `WorkCatalogTest` checks every work golden against its component's schema.
+
 - **`ChatProgress` version 2** (2026-12-16, SPEC v0.1.40). Additive; a version 1 value keeps its bytes.
   - **`message` and `code`**: the sentence a person reads (at most 512 characters) and a short word saying why (`[a-z][a-z0-9-]{0,63}`, from a listed set). Null and omitted at version 1, empty when absent at version 2. The old eight-argument constructor stays.
   - **States**: `TaskStates.ALL` is A2A 1.0's eight writable states, adding `rejected` (terminal) and `auth-required` (interrupted); `TaskStates.V1` is the six that `WorkingOn` and `ChatProgress` version 1 keep. `isFinal` includes `rejected`; `isInterrupted` is new.

@@ -57,7 +57,7 @@ class CatalogProfileTest {
         CatalogProfile.catalogs().forEach((id, catalog) -> Catalogs.componentNames(catalog).stream()
                 .filter(n -> !CatalogProfile.deprecated(catalog, n)).forEach(n -> expected.add(id + "/" + n)));
         assertThat(canonical.stream().map(e -> e.catalogId() + "/" + e.component()).toList()).containsExactlyElementsOf(expected);
-        assertThat(canonical).hasSize(38);
+        assertThat(canonical).as("39 since FlowCanvas (srad/a2ui-remix.md RMX-K-06)").hasSize(39);
         Set<String> names = canonical.stream().map(CatalogProfile.Entry::component).collect(Collectors.toSet());
         for (CatalogProfile.Entry e : canonical) {
             String where = e.catalogId() + "/" + e.component();

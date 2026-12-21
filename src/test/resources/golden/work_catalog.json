@@ -126,6 +126,180 @@
       "required" : [ "name" ],
       "type" : "object"
     },
+    "FlowField" : {
+      "additionalProperties" : false,
+      "description" : "a field the inspector shows for a node of this type, kept in the node's data",
+      "properties" : {
+        "label" : {
+          "type" : "string"
+        },
+        "name" : {
+          "pattern" : "^[A-Za-z][A-Za-z0-9_.-]{0,63}$",
+          "type" : "string"
+        },
+        "options" : {
+          "items" : {
+            "type" : "string"
+          },
+          "maxItems" : 24,
+          "type" : "array"
+        },
+        "type" : {
+          "default" : "text",
+          "enum" : [ "text", "number", "select", "checkbox" ]
+        }
+      },
+      "required" : [ "name" ],
+      "type" : "object"
+    },
+    "FlowGraph" : {
+      "description" : "what a FlowCanvas stores at its value: plain data, never markup. A node's position and size are canvas units; an edge joins a node's output port to another node's input port",
+      "properties" : {
+        "edges" : {
+          "items" : {
+            "properties" : {
+              "from" : {
+                "minLength" : 1,
+                "type" : "string"
+              },
+              "fromPort" : {
+                "type" : "string"
+              },
+              "id" : {
+                "minLength" : 1,
+                "type" : "string"
+              },
+              "label" : {
+                "type" : "string"
+              },
+              "to" : {
+                "minLength" : 1,
+                "type" : "string"
+              },
+              "toPort" : {
+                "type" : "string"
+              }
+            },
+            "required" : [ "id", "from", "to" ],
+            "type" : "object"
+          },
+          "maxItems" : 1000,
+          "type" : "array"
+        },
+        "nodes" : {
+          "items" : {
+            "properties" : {
+              "data" : {
+                "additionalProperties" : {
+                  "type" : [ "string", "number", "boolean" ]
+                },
+                "type" : "object"
+              },
+              "h" : {
+                "minimum" : 24,
+                "type" : "number"
+              },
+              "id" : {
+                "minLength" : 1,
+                "type" : "string"
+              },
+              "label" : {
+                "type" : "string"
+              },
+              "type" : {
+                "minLength" : 1,
+                "type" : "string"
+              },
+              "w" : {
+                "minimum" : 24,
+                "type" : "number"
+              },
+              "x" : {
+                "type" : "number"
+              },
+              "y" : {
+                "type" : "number"
+              }
+            },
+            "required" : [ "id", "type", "x", "y" ],
+            "type" : "object"
+          },
+          "maxItems" : 500,
+          "type" : "array"
+        }
+      },
+      "required" : [ "nodes", "edges" ],
+      "type" : "object"
+    },
+    "FlowNodeType" : {
+      "additionalProperties" : false,
+      "description" : "a kind of node the palette adds",
+      "properties" : {
+        "fields" : {
+          "items" : {
+            "$ref" : "#/$defs/FlowField"
+          },
+          "maxItems" : 12,
+          "type" : "array"
+        },
+        "height" : {
+          "default" : 56,
+          "maximum" : 800,
+          "minimum" : 24,
+          "type" : "integer"
+        },
+        "label" : {
+          "type" : "string"
+        },
+        "ports" : {
+          "description" : "its ports; an input and an output of type any when absent, none when empty (a sketch's shapes)",
+          "items" : {
+            "$ref" : "#/$defs/FlowPort"
+          },
+          "maxItems" : 8,
+          "type" : "array"
+        },
+        "shape" : {
+          "default" : "rounded",
+          "enum" : [ "rounded", "rect", "ellipse", "diamond" ]
+        },
+        "type" : {
+          "pattern" : "^[A-Za-z][A-Za-z0-9_.-]{0,63}$",
+          "type" : "string"
+        },
+        "width" : {
+          "default" : 144,
+          "maximum" : 800,
+          "minimum" : 24,
+          "type" : "integer"
+        }
+      },
+      "required" : [ "type" ],
+      "type" : "object"
+    },
+    "FlowPort" : {
+      "additionalProperties" : false,
+      "description" : "a port of a node type: an output joins to an input of the same type, or of type any",
+      "properties" : {
+        "direction" : {
+          "enum" : [ "in", "out" ]
+        },
+        "id" : {
+          "pattern" : "^[A-Za-z][A-Za-z0-9_.-]{0,63}$",
+          "type" : "string"
+        },
+        "label" : {
+          "type" : "string"
+        },
+        "type" : {
+          "default" : "any",
+          "minLength" : 1,
+          "type" : "string"
+        }
+      },
+      "required" : [ "id", "direction" ],
+      "type" : "object"
+    },
     "TextOrBinding" : {
       "description" : "a literal, or a DataBinding into the data model",
       "oneOf" : [ {
@@ -146,6 +320,8 @@
         "$ref" : "#/components/Calendar"
       }, {
         "$ref" : "#/components/RichEditor"
+      }, {
+        "$ref" : "#/components/FlowCanvas"
       } ]
     },
     "anyFunction" : {
@@ -259,7 +435,7 @@
     },
     "Calendar" : {
       "additionalProperties" : false,
-      "description" : "Dated rows in month, week, day and agenda views, coloured by category from the look, with keyboard date navigation, slot and event selection, and rescheduling by drag or menu. The week and the day are a grid of hour slots (arrow keys between slots, Enter runs slotAction with the slot's {start, end}); a month day's \"+N more\" opens that day. A category of the legend runs categoryAction with {field, value}, such as toggleFilter. Times are stored in UTC and shown in the viewer's zone; a date field carries no zone (the grid pattern).",
+      "description" : "Dated rows in month, week, day, agenda and resource views, coloured by category from the look, with keyboard date navigation, slot and event selection, and rescheduling by drag or menu. The week and the day are a grid of hour slots (arrow keys between slots, Enter runs slotAction with the slot's {start, end}); a month day's \"+N more\" opens that day. The resource view (resourceField) is a grid of a row per resource and a column per day of the week: the arrow keys move between resources and days, Enter runs slotAction with {start, end, resource}, and a move to another row or day runs moveAction with {id, start, end, rev, resource}. A category of the legend runs categoryAction with {field, value}, such as toggleFilter. Times are stored in UTC and shown in the viewer's zone; a date field carries no zone (the grid pattern).",
       "properties" : {
         "@accessibility" : {
           "$ref" : "#/$defs/AccessibilityAttributes"
@@ -309,12 +485,36 @@
         },
         "moveAction" : {
           "$ref" : "https://a2ui.org/specification/v1_0/common_types.json#/$defs/Action",
-          "description" : "an A2UI 1.0 action: an event for the agent, or a functionCall (a client function such as toggleFilter or sequence); relative @path bindings in it resolve against the item it acts on"
+          "description" : "an A2UI 1.0 action: an event for the agent, or a functionCall (a client function such as toggleFilter or sequence); relative @path bindings in it resolve against the item it acts on; a move runs it with {id, start, end, rev}, and in the resource view with resource, the row's value, as well"
         },
         "rangePath" : {
           "description" : "a page path where the calendar writes the range it shows, {start, end}: the first and the last visible day's start and end in the viewer's zone, as RFC 3339 instants in UTC; a binding reads the visible range by where.<startField> against <rangePath>/start and <rangePath>/end",
           "pattern" : "^/_page/",
           "type" : "string"
+        },
+        "resourceField" : {
+          "description" : "the field naming each row's resource (a person, a crew, a room): the resource view draws a row per value, and a row with none under Unassigned",
+          "minLength" : 1,
+          "type" : "string"
+        },
+        "resources" : {
+          "description" : "the resource view's rows in order, with their labels; a resource the rows name and this list does not follows them; the rows' own values, sorted, when absent",
+          "items" : {
+            "additionalProperties" : false,
+            "properties" : {
+              "label" : {
+                "type" : "string"
+              },
+              "value" : {
+                "minLength" : 1,
+                "type" : "string"
+              }
+            },
+            "required" : [ "value" ],
+            "type" : "object"
+          },
+          "maxItems" : 50,
+          "type" : "array"
         },
         "revField" : {
           "default" : "_rev",
@@ -326,7 +526,7 @@
         },
         "slotAction" : {
           "$ref" : "https://a2ui.org/specification/v1_0/common_types.json#/$defs/Action",
-          "description" : "an A2UI 1.0 action: an event for the agent, or a functionCall (a client function such as toggleFilter or sequence); relative @path bindings in it resolve against the item it acts on"
+          "description" : "an A2UI 1.0 action: an event for the agent, or a functionCall (a client function such as toggleFilter or sequence); relative @path bindings in it resolve against the item it acts on; a slot runs it with {start, end}, and in the resource view with {start, end, resource}"
         },
         "startField" : {
           "minLength" : 1,
@@ -341,15 +541,92 @@
         },
         "view" : {
           "default" : "month",
-          "enum" : [ "month", "week", "day", "agenda" ]
+          "description" : "the view it opens on; resource needs resourceField",
+          "enum" : [ "month", "week", "day", "agenda", "resource" ]
         }
       },
       "required" : [ "component", "rows", "startField", "titleField" ],
       "type" : "object"
     },
+    "FlowCanvas" : {
+      "additionalProperties" : false,
+      "description" : "A canvas of typed nodes joined by edges: a palette of node types (each with its ports, shape, size and inspector fields), ports an edge joins from an output to an input of the same type (or any), snapping to a grid, an inspector for the selected node, zoom and pan, and the arrow keys to nudge a node. It reads and writes {nodes, edges} at value (FlowGraph) and, with changeAction, runs that action with {nodes, edges} after each change. Every pointer action has a keyboard way: the palette adds a node, the arrow keys move it, the inspector connects, renames, resizes and removes; drag is never the only way (the toolbar pattern for the palette and the tools, a button per node).",
+      "properties" : {
+        "@accessibility" : {
+          "$ref" : "#/$defs/AccessibilityAttributes"
+        },
+        "@catalogId" : {
+          "$ref" : "#/$defs/CatalogId"
+        },
+        "@metadata" : {
+          "$ref" : "#/$defs/ComponentMetadata"
+        },
+        "changeAction" : {
+          "$ref" : "https://a2ui.org/specification/v1_0/common_types.json#/$defs/Action",
+          "description" : "an A2UI 1.0 action: an event for the agent, or a functionCall (a client function such as toggleFilter or sequence); relative @path bindings in it resolve against the item it acts on; it runs with {nodes, edges} after each change a person makes"
+        },
+        "component" : {
+          "const" : "FlowCanvas"
+        },
+        "grid" : {
+          "default" : 16,
+          "description" : "the grid step in canvas units: an added or dragged node snaps to it, and an arrow key moves a node one step (Shift and an arrow, four)",
+          "maximum" : 64,
+          "minimum" : 4,
+          "type" : "integer"
+        },
+        "height" : {
+          "default" : 420,
+          "description" : "the canvas's height in pixels; its width is its container's",
+          "maximum" : 1200,
+          "minimum" : 200,
+          "type" : "integer"
+        },
+        "id" : {
+          "$ref" : "#/$defs/ComponentId",
+          "description" : "the component's id, unique on its surface"
+        },
+        "maxNodes" : {
+          "default" : 200,
+          "description" : "the most nodes a person may add",
+          "maximum" : 500,
+          "minimum" : 1,
+          "type" : "integer"
+        },
+        "palette" : {
+          "description" : "the kinds of node a person adds, in order; a node whose type the palette lacks still draws, with an input and an output of type any",
+          "items" : {
+            "$ref" : "#/$defs/FlowNodeType"
+          },
+          "maxItems" : 32,
+          "minItems" : 1,
+          "type" : "array"
+        },
+        "readOnly" : {
+          "description" : "show the flow without editing it: no palette, no moves, an inspector that only reads",
+          "type" : "boolean"
+        },
+        "snap" : {
+          "default" : true,
+          "description" : "snap the nodes to the grid; without it an arrow key still moves a node one grid step",
+          "type" : "boolean"
+        },
+        "title" : {
+          "description" : "the canvas's name, shown above it and said by a screen reader",
+          "type" : "string"
+        },
+        "value" : {
+          "description" : "where the flow lives: {nodes, edges} as FlowGraph declares; an empty canvas when nothing is there yet",
+          "pattern" : "^/",
+          "type" : "string"
+        }
+      },
+      "required" : [ "component", "value", "palette" ],
+      "type" : "object"
+    },
     "RichEditor" : {
       "additionalProperties" : false,
-      "description" : "Notes in CommonMark with a toolbar (headings, emphasis, code, lists, checklists, links, quotes), a preview and counts. It stores sanitized CommonMark text, never HTML.",
+      "description" : "Notes in CommonMark with a toolbar (headings, emphasis, code, lists, checklists, links, quotes and tables), a preview and counts. A table is a GitHub Flavored Markdown pipe table: the toolbar inserts one and, with the caret in it, adds and removes its rows and columns; the counts read its cells' words, not its pipes. It stores sanitized CommonMark text, never HTML (the toolbar pattern).",
       "properties" : {
         "@accessibility" : {
           "$ref" : "#/$defs/AccessibilityAttributes"
@@ -488,8 +765,8 @@
       "type" : "object"
     }
   },
-  "description" : "The components people work with in a business application: a stepper for guided intake, a board of cards in lanes, a calendar, and a rich text editor. A page mixes them with agentspaces-viz through each component's @catalogId. Nothing executes: an editor stores sanitized CommonMark, never HTML, and every move is a declared action.",
-  "instructions" : "Use Stepper for an intake of several steps, Board for work that moves through states, Calendar for dated work, RichEditor for notes. Every move has a keyboard and menu way as well as drag. Dates are stored in UTC and shown in the viewer's zone; a date field carries no time zone.",
+  "description" : "The components people work with in a business application: a stepper for guided intake, a board of cards in lanes, a calendar, a rich text editor, and a canvas of typed nodes and edges. A page mixes them with agentspaces-viz through each component's @catalogId. Nothing executes: an editor stores sanitized CommonMark, never HTML, a canvas stores plain {nodes, edges} data, and every move is a declared action.",
+  "instructions" : "Use Stepper for an intake of several steps, Board for work that moves through states, Calendar for dated work (by resource with view resource), RichEditor for notes and tables, FlowCanvas for a flow, a diagram or a sketch of typed nodes. Every move has a keyboard and menu way as well as drag. Dates are stored in UTC and shown in the viewer's zone; a date field carries no time zone.",
   "metadata" : {
     "extensions" : {
       "agentspaces" : {
