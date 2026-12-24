@@ -53,7 +53,7 @@ class OpenRecordsTest {
                 List.of(new ChatMessage.Cite("file-q3", "data/q3-expenses.csv", "q3-expenses.csv")));
     }
 
-    /** A desk's request in a chat (version 3, srad/hitl.md §3.8). */
+    /** A desk's request in a chat (version 3, SPEC §6.1a.7). */
     static ChatMessage chatV3Confirm() {
         return new ChatMessage(ChatMessage.V3, "m-desk-1", "leads", new ChatMessage.From(ChatMessage.From.AGENT, "refunds-desk", "peer-9"),
                 "Refund 250 dollars on order o-7? Reply approve or reject (code K7Q2).", List.of(), "", AT, ChatMessage.PLAIN, List.of(),

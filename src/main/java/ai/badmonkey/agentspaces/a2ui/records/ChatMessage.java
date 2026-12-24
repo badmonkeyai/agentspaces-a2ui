@@ -30,7 +30,7 @@ import java.util.Objects;
  * 16 files the answer drew on). Both are omitted from the wire while null, so a version 1 value carries neither and
  * encodes to the version 1 bytes; a writer chooses the version by {@link A2uiRecords#versionFor}.
  *
- * <p>Version 3 (srad/hitl.md §3.8, decision 2; srad/cards.md §8.7 slice 6.4) adds the chat step of a person in the
+ * <p>Version 3 (SPEC §6.1a.7; the desk of people of SPEC §6.1a, "A desk of people") adds the chat step of a person in the
  * loop: {@code confirm}, a desk's request as a chat shows it (what is asked, its state, the decision once there is one,
  * and what a person may do), and {@code answer}, a person's press on it. A line carries at most one of them, and both
  * are omitted from the wire while null, so a version 3 line without them encodes as a version 2 line does apart from

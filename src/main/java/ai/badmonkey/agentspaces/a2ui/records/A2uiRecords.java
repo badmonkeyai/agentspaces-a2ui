@@ -35,8 +35,8 @@ public final class A2uiRecords {
     /** The open namespace of the records. */
     public static final String NAMESPACE = "https://badmonkey.ai/agentspaces/a2ui/v1/";
     /**
-     * The member hint a reader advertises, and its value: the level of the records it reads. 3 since slice 6.4 of
-     * srad/cards.md (the chat's confirm block, {@link ChatMessage#V3}); 4 since SPEC §6.1a.7
+     * The member hint a reader advertises, and its value: the level of the records it reads. 3 since the chat's
+     * confirm block (SPEC §6.1a.7, {@link ChatMessage#V3}); 4 since SPEC §6.1a.7
      * ({@link ChatProgress#V2}). A reader at a level reads every version the {@link #level} table puts at or below it.
      */
     public static final String HINT = "a2ui.records";

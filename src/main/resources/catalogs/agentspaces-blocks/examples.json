@@ -1,5 +1,5 @@
 {
-  "description": "The examples of this catalog's components that have no golden surface in src/test/resources/golden/surfaces.json, in the same shape (the envelopes that create, lay out and feed one surface, and the text a person must find). The open renderer's tools/generate.mjs adds them to the goldens it draws in its gallery and checks in its conformance test; the console's Widget catalog draws them as each component's example (srad/a2ui-remix.md §10.27).",
+  "description": "The examples of this catalog's components that have no golden surface in src/test/resources/golden/surfaces.json, in the same shape (the envelopes that create, lay out and feed one surface, and the text a person must find). The open renderer's tools/generate.mjs adds them to the goldens it draws in its gallery and checks in its conformance test; a host's catalog page may draw them as each component's example.",
   "examples": [
     {
       "catalogId": "agentspaces-blocks",

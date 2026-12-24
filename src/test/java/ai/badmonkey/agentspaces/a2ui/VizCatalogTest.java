@@ -485,7 +485,7 @@ class VizCatalogTest {
                 List.of("Inspections", "Roof inspection", "Basement survey")));
         out.add(golden("RichEditor", WorkCatalog.ID, List.of(Map.of("id", "notes", "component", "RichEditor", "value", "/notes", "label", "Adjuster notes", "maxLength", 2000)),
                 Map.of("notes", "## Findings\n\n- [x] Roof checked\n- [ ] Basement"), List.of("Adjuster notes")));
-        // srad/a2ui-remix.md RMX-K-11: the calendar's resource view, a row per crew and a column per day of the week
+        // the work catalog's release 2: the calendar's resource view, a row per crew and a column per day of the week
         out.add(golden("Calendar", "resource", WorkCatalog.ID, List.of(Map.ofEntries(Map.entry("id", "crews"), Map.entry("component", "Calendar"), Map.entry("title", "Crews"),
                 Map.entry("rows", "/visits"), Map.entry("startField", "start"), Map.entry("endField", "end"), Map.entry("titleField", "title"), Map.entry("categoryField", "kind"),
                 Map.entry("resourceField", "crew"), Map.entry("date", "2026-12-14"), Map.entry("view", "resource"),
@@ -639,7 +639,7 @@ class VizCatalogTest {
         assertThatThrownBy(() -> Surfaces.rowFilter("/slot", List.of("d", "d"))).hasMessageContaining("each once");
         assertThatThrownBy(() -> Surfaces.rowFilter("/slot", List.of())).hasMessageContaining("match");
         assertThatThrownBy(() -> Surfaces.tablePickAction("both", "Show both", " ", null)).hasMessageContaining("pick");
-        // a pick that also dispatches its action (kismet-life-patterns §10.12): the keys' rows arrive after the click
+        // a pick that also dispatches its action (a map row that asks for its keys' rows): the keys' rows arrive after the click
         assertThat(Surfaces.tablePickAction("both", "Show both", "pair", null, true)).containsEntry("pick", Map.of("from", "pair", "dispatch", true));
         assertThat(Surfaces.tablePickAction("both", "Show both", "pair", null, false)).containsEntry("pick", Map.of("from", "pair"));
         assertThat(p.at("/rowActions/items/properties/pick/properties/dispatch/type").asText()).isEqualTo("boolean");

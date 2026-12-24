@@ -86,7 +86,7 @@ class RecordContractsTest {
                         "inReplyTo", "", "at", T, "format", T, "cites", T, "confirm", T, "answer", T),
                 of(ChatMessage.class, nullable("schemaVersion", 2, "format", ChatMessage.PLAIN, "confirm", null, "answer", null), "id", R, "key", R, "from", new ChatMessage.From("person", "", ""), "text", "",
                         "attachments", List.of(), "inReplyTo", "", "at", T, "format", ChatMessage.PLAIN, "cites", List.of(), "confirm", T, "answer", T),
-                // srad/cards.md §8.7 slice 6.4: version 3, a desk's request or a person's answer, either absent
+                // version 3 (SPEC §6.1a.7, the chat step of a desk of people): a desk's request or a person's answer, either absent
                 of(ChatMessage.class, nullable("schemaVersion", 3, "format", ChatMessage.PLAIN, "confirm", confirm(), "answer", null), "id", R, "key", R,
                         "from", new ChatMessage.From("person", "", ""), "text", "", "attachments", List.of(), "inReplyTo", "", "at", T, "format", ChatMessage.PLAIN,
                         "cites", List.of(), "confirm", T, "answer", T),

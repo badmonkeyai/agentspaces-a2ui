@@ -32,8 +32,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * The open work catalog {@code agentspaces-work}: its own catalog id in this jar, an A2UI 1.0 document of five
  * components (Stepper, Board, Calendar, RichEditor, FlowCanvas), each closed and naming the actions it runs as A2UI
- * actions, the fields of a step sharing agentspaces-viz's field spec, and the document pinned. Release 2 (srad/a2ui-remix.md
- * RMX-K-06, K-11, K-12): FlowCanvas, the calendar's resource view and the editor's tables, each golden surface checked
+ * actions, the fields of a step sharing agentspaces-viz's field spec, and the document pinned. Release 2 of the catalog:
+ * FlowCanvas, the calendar's resource view and the editor's tables, each golden surface checked
  * against its component's schema.
  */
 class WorkCatalogTest {
