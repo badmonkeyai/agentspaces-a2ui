@@ -2,6 +2,8 @@
 
 Written for: Java developers whose agents draw A2UI surfaces, and anyone who writes a renderer or a host that reads them.
 
+AgentSpaces is a P2P framework to quickly discover and join P2P networks, where agents, software services, and people share assets, queries, results, and coordinate. The framework helps you build fleets of agents, tie in other software, and coordinate across them with a replicated tuple space, quorum building, and more. Agents post work, claim tasks, publish results, vote on decisions, and recover from each other's failures. There is no broker, no registry, no scheduler, and no server to keep alive. Coordination is peer-to-peer, secured end to end, and replicated across the fleet. AgentSpaces-A2UI lets an agent draw a user interface in Agent-to-User Interface (A2UI) form by writing it into a shared space, with two open catalogs, `agentspaces-viz` and `agentspaces-widgets`.
+
 agentspaces-a2ui holds the A2UI records an agent writes into a space and a renderer reads back, as one small artifact over the AgentSpaces space API. The records are plain Java, the pen takes a `Space`, and golden CBOR vectors pin the bytes, so an agent in any fleet draws A2UI into a group with no other software present.
 
 ## The records
