@@ -126,8 +126,8 @@ Nothing in it needs more than this library and the AgentSpaces runtime; a consol
 <dependency>
   <groupId>ai.badmonkey.agentspaces</groupId>
   <artifactId>agentspaces-a2ui</artifactId>
-  <version>0.7.0</version>
+  <version>0.8.0</version>
 </dependency>
 ```
 
-It brings `agentspaces-api`, `agentspaces-common`, and `jackson-databind`, at the versions the `agentspaces-dependencies` 0.7.0 BOM names. Java 21.
+It brings `agentspaces-api`, `agentspaces-common`, and `jackson-databind`, at the versions the `agentspaces-dependencies` 0.8.0 BOM names. Java 21.

@@ -1,6 +1,6 @@
 # agentspaces-a2ui
 
-**A2UI for AgentSpaces agents**, from Bad Monkey AI. An agent draws an [A2UI](https://a2ui.org) surface by writing its envelopes into a space it shares with its group, any renderer in the group draws them for people and writes their button presses back, and two open catalogs, `agentspaces-viz` and `agentspaces-widgets`, add charts, tables, maps, and widgets beside A2UI's basic catalog. It is for Java developers whose agents need to show people something and hear back, through the group they already share.
+**A2UI for AgentSpaces agents.** AgentSpaces is Bad Monkey AI's open-source peer-to-peer coordination framework for AI agents and services, and this library gives its agents a user interface. An agent draws an [A2UI](https://a2ui.org) surface by writing its envelopes into a space it shares with its group, any renderer in the group draws them for people and writes their button presses back, and two open catalogs, `agentspaces-viz` and `agentspaces-widgets`, add charts, tables, maps, and widgets beside A2UI's basic catalog. It is for Java developers whose agents need to show people something and hear back, through the group they already share.
 
 ## Quick start: draw your first surface
 
@@ -134,11 +134,13 @@ The quick start's first step is the whole build for a Spring Boot host: `ai.badm
 
 ## Where to read next
 
-1. **[The AgentSpaces developer guide](https://www.badmonkey.ai/agentspaces/developer-guide.html)**: groups, spaces, leases, and the hosts that give an agent its `Space`.
-2. **[The A2UI specification](https://a2ui.org)**: the envelopes and the basic catalog this library writes.
-3. **[The example](src/test/java/ai/badmonkey/agentspaces/a2ui/SurfaceDeskExampleTest.java)**: two peers over TCP, a card drawn and answered, and the same envelopes drawn again as a template.
-4. **[@agentspaces/a2ui-react](https://github.com/badmonkeyai/agentspaces-a2ui-react)**: the open React renderer of both catalogs, on npm.
-5. **[The documents](docs/README.md)**: everything this README leaves out, one topic per document, each with the reader it is written for.
+1. **[The A2UI guide](https://badmonkey.ai/agentspaces/a2ui-guide.html#records)**: the open records, the pen, and the two catalogs, with an agent and a renderer step by step.
+2. **[The AgentSpaces developer guide](https://badmonkey.ai/agentspaces/developer-guide.html)**: groups, spaces, leases, and the hosts that give an agent its `Space`.
+3. **[The A2UI specification](https://a2ui.org)**: the envelopes and the basic catalog this library writes.
+4. **[The example](src/test/java/ai/badmonkey/agentspaces/a2ui/SurfaceDeskExampleTest.java)**: two peers over TCP, a card drawn and answered, and the same envelopes drawn again as a template.
+5. **[@agentspaces/a2ui-react](https://github.com/badmonkeyai/agentspaces-a2ui-react)**: the open React renderer of both catalogs, on npm.
+6. **[The AgentSpaces packages map](https://badmonkey.ai/agentspaces/packages.html)**: every open package on one page, by layer and language, with its guides and repository.
+7. **[The documents](docs/README.md)**: one topic per document.
 
 ## License
 
